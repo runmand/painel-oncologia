@@ -420,6 +420,24 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 .ledger-sec span { font-size: 13px; color: #93AAB6; line-height: 1.35; text-decoration: underline; text-decoration-color: #2E5168; text-underline-offset: 3px; }
 .ledger-sec button:hover span { color: #DCE7EC; }
 @media (max-width: 760px) { .ledger-sec { grid-template-columns: 1fr; } }
+/* abas e legenda do panorama (v6) */
+.pg-tabs { margin-bottom: 14px; }
+.lanes.pg-mun { grid-template-columns: 1fr; }
+.lanes.pg-grp { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; background: none; border: 0; border-radius: 0; overflow: visible; align-items: start; }
+.lanes.pg-grp .lane { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.lanes.pg-grp .lane.is-gap { background: #FCF6F4; }
+.lanes.pg-grp .lane-b { min-height: 0; padding: 12px; }
+.lanes.pg-grp .lane-h { padding: 12px 14px 10px; }
+.lanes.pg-grp .lane-h strong { font-size: 15.5px; }
+.lanes.pg-grp .lane-n { padding: 0 14px 10px; }
+.lanes.pg-grp .lane-n b { font-size: 16px; }
+.pan-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13.5px; }
+.pan-leg strong { color: var(--ink); }
+.pan-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.pan-leg small { color: var(--muted); font-size: 12.5px; flex-basis: 100%; }
+.lg-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; flex: none; }
+.lg-dot.on { background: var(--p1); }
+.lg-dot.off { background: #CFD8DC; }
 </style>
 </head>
 <body>
@@ -464,10 +482,12 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
     <div class="wrap">
       <div class="sec-head">
         <h2>O que já existe em cada município</h2>
-        <p>Cada item é um município, do mais ao menos populoso. As colunas separam quem está numa macrorregião de saúde com algum CACON/UNACON de quem está numa macrorregião sem nenhum. Escolha um item abaixo para destacar os municípios que o têm. Clique num município para abrir a ficha.</p>
+        <p>Cada item é um município, do mais ao menos populoso. Use as abas para ver todos juntos ou agrupados por macrorregião ou região de saúde. Escolha um item em “Destacar quem” para pintar os municípios que o têm. Clique num município para abrir a ficha.</p>
       </div>
+      <div class="seg pg-tabs" role="group" aria-label="Agrupar os municípios" id="seg-pg"><button type="button" data-v="mun" aria-pressed="true">Município</button><button type="button" data-v="macro" aria-pressed="false">Macrorregião de saúde</button><button type="button" data-v="reg" aria-pressed="false">Região de saúde</button></div>
       <div class="hl-bar" id="hl-bar"><span>Destacar quem:</span></div>
-      <div class="lanes" id="lanes"></div>
+      <div class="pan-leg" id="pan-leg"></div>
+      <div class="lanes pg-mun" id="lanes"></div>
       <div class="panel bars" style="margin-top:22px"><h3 style="font-family:var(--display);font-size:20px;margin:0 0 4px;color:var(--ink)">Cirurgias oncológicas pelo SUS nos últimos 12 meses</h3>
         <p class="status" style="margin:0 0 10px">Os 20 municípios do filtro com mais cirurgias (out/2025 a set/2026), somando todos os estabelecimentos do município.</p>
         <div id="bars"></div>
@@ -857,7 +877,7 @@ const DATA = {"municipios":[{"ordem":1,"uf":"RJ","regiao":"Sudeste","municipio":
   const cobDe = (m) => COBS.find((c) => c.id === m.cobertura);
 
   // ---------- estado e filtros ----------
-  const S = { uf: '', reg: '', cob: '', op: '', pop: '', dist: '', mx: 'pop', rsort: 'km', rdir: 1, q: '', qc: '', qh: '', segc: 'onc', hl: 'o416', sort: 'populacao', dir: -1, csort: 'cir_12m', cdir: -1, hsort: 'cir_12m', hdir: -1, climit: 300, sel: null };
+  const S = { pg: 'mun', uf: '', reg: '', cob: '', op: '', pop: '', dist: '', mx: 'pop', rsort: 'km', rdir: 1, q: '', qc: '', qh: '', segc: 'onc', hl: 'o416', sort: 'populacao', dir: -1, csort: 'cir_12m', cdir: -1, hsort: 'cir_12m', hdir: -1, climit: 300, sel: null };
   const fUf = $('#f-uf'), fReg = $('#f-reg'), fCob = $('#f-cob'), fOp = $('#f-op'), fPop = $('#f-pop'), fDist = $('#f-dist');
   FX_POP.forEach((x) => fPop.append(el('option', { value: x.id }, x.nome)));
   FX_DIST.forEach((x) => fDist.append(el('option', { value: x.id }, x.nome)));
@@ -960,19 +980,50 @@ const DATA = {"municipios":[{"ordem":1,"uf":"RJ","regiao":"Sudeste","municipio":
     const f = filtrados();
     renderHlBar(f);
     const op = OPS.find((o) => o.id === S.hl);
-    $('#lanes').replaceChildren(...COBS.map((c) => {
-      const ms = f.filter((m) => m.cobertura === c.id).sort((a, b) => b.populacao - a.populacao);
+    const chip = (m) => {
+      const lit = !op || m.ops.includes(op.id);
+      const d = 2 * Math.min(rad(m.populacao), 11);
+      return el('button', { class: 'chip' + (lit ? ' on' : '') + (S.sel === m.ibge ? ' is-sel' : ''), type: 'button', onclick: () => abrirFicha(m.ibge), onmousemove: (e) => tipMun(e, m), onmouseleave: hideTip },
+        el('span', { class: 'dot ' + (lit ? 'on' : 'off'), style: `width:${d}px;height:${d}px;pointer-events:none` }), m.municipio);
+    };
+    const bloco = (titulo, sub, ms, gap) => {
       const on = op ? ms.filter((m) => m.ops.includes(op.id)) : [];
-      const body = el('div', { class: 'lane-b' });
-      for (const m of ms) {
-        const lit = !op || m.ops.includes(op.id);
-        const d = 2 * Math.min(rad(m.populacao), 11);
-        body.append(el('button', { class: 'chip' + (lit ? ' on' : '') + (S.sel === m.ibge ? ' is-sel' : ''), type: 'button', onclick: () => abrirFicha(m.ibge), onmousemove: (e) => tipMun(e, m), onmouseleave: hideTip },
-          el('span', { class: 'dot ' + (lit ? 'on' : 'off'), style: `width:${d}px;height:${d}px;pointer-events:none` }), m.municipio));
-      }
-      return el('div', { class: 'lane' + (c.gap ? ' is-gap' : '') }, el('div', { class: 'lane-h' }, el('strong', {}, c.curto), el('small', {}, c.desc)), body,
-        el('div', { class: 'lane-n' }, el('b', {}, ms.length), ' municípios', op ? `, ${on.length} com “${op.curto.toLowerCase()}”` : ''));
-    }));
+      return el('div', { class: 'lane' + (gap ? ' is-gap' : '') }, el('div', { class: 'lane-h' }, el('strong', {}, titulo), sub ? el('small', {}, sub) : ''),
+        el('div', { class: 'lane-b' }, ...ms.map(chip)),
+        el('div', { class: 'lane-n' }, el('b', {}, ms.length), ms.length === 1 ? ' município' : ' municípios', op ? `, ${on.length} com “${op.curto.toLowerCase()}”` : ''));
+    };
+    const ord = f.slice().sort((a, b) => b.populacao - a.populacao);
+    const L = $('#lanes');
+    if (S.pg === 'mun') {
+      L.className = 'lanes pg-mun';
+      L.replaceChildren(bloco(`${f.length} municípios sem CACON/UNACON`, 'Do mais ao menos populoso.', ord, false));
+    } else {
+      const k = S.pg === 'macro' ? 'cod_macro' : 'cod_regiao';
+      const g = new Map();
+      for (const m of ord) { if (!g.has(m[k])) g.set(m[k], []); g.get(m[k]).push(m); }
+      const pop = (ms) => ms.reduce((s, m) => s + m.populacao, 0);
+      const grupos = [...g.values()].sort((a, b) => (b.length - a.length) || (pop(b) - pop(a)));
+      L.className = 'lanes pg-grp';
+      L.replaceChildren(...grupos.map((ms) => {
+        const m = ms[0];
+        if (S.pg === 'macro') {
+          const tem = m.macro_tem_servico === 'Sim';
+          return bloco(`${m.macrorregiao} (${m.uf})`, tem ? `Macrorregião com CACON/UNACON em ${m.mun_com_servico_macro} município(s)` : 'Nenhum CACON/UNACON na macrorregião', ms, !tem);
+        }
+        return bloco(`${m.regiao_saude} (${m.uf})`, `Macro ${m.macrorregiao}. CACON/UNACON na região: ${m.servicos_regiao || 'nenhum'}`, ms, !m.servicos_regiao);
+      }));
+    }
+    const LEG = { o416: 'fez cirurgia do subgrupo 04.16 (Cirurgia em oncologia) pelo SUS entre out/2025 e set/2026',
+      cir: 'fez cirurgia com diagnóstico de câncer pelo SUS entre out/2025 e set/2026', leito: 'tem leitos de oncologia SUS no CNES (out/2026)',
+      serv: 'tem serviço de oncologia ofertado ao SUS no CNES', radio: 'tem radioterapia ofertada ao SUS no CNES', hab: 'tem outra habilitação oncológica (17.14, 17.15 ou 17.04)',
+      uti: 'tem leitos de UTI adulto SUS', saips: 'tem proposta SAIPS de UNACON na macrorregião' };
+    $('#pan-leg').replaceChildren(...[
+      el('strong', {}, 'Legenda'),
+      op ? [el('span', {}, el('i', { class: 'lg-dot on' }), `Verde: o município ${LEG[op.id] || op.nome.toLowerCase()} (${f.filter((m) => m.ops.includes(op.id)).length} de ${f.length}).`),
+        el('span', {}, el('i', { class: 'lg-dot off' }), 'Cinza: não tem.')]
+        : el('span', {}, el('i', { class: 'lg-dot on' }), 'Nenhum destaque ligado: todos os municípios aparecem em verde.'),
+      el('span', {}, el('i', { class: 'lg-dot on', style: 'width:8px;height:8px' }), el('i', { class: 'lg-dot on', style: 'width:18px;height:18px;margin-left:-2px' }), 'Tamanho da bolinha: população.'),
+      el('small', {}, op ? `Destaque ligado: “${op.curto}”. Troque em “Destacar quem” ou clique nele de novo para desligar.` : 'Escolha um item em “Destacar quem” para pintar os municípios que o têm.')].flat());
     renderBars(f);
   }
   function renderBars(fAll) {
@@ -1005,6 +1056,10 @@ const DATA = {"municipios":[{"ordem":1,"uf":"RJ","regiao":"Sudeste","municipio":
     });
     box.replaceChildren(svg);
   }
+
+  document.querySelectorAll('#seg-pg button').forEach((b) => b.addEventListener('click', () => {
+    S.pg = b.dataset.v; document.querySelectorAll('#seg-pg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderPanorama();
+  }));
 
   // ---------- tabelas: utilitários ----------
   function head(table, cols, st, kSort, kDir, rerender) {
