@@ -403,6 +403,23 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 .mp-mun.dest { fill: #DCE8F6; stroke: #5A86BE; stroke-width: 1.2; }
 .mp-regline { fill: none; stroke: #6F8794; stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .mp-side .btn { margin-top: 8px; }
+/* topo (v5) */
+.ledger { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.led:nth-child(n) { border-right: 1px solid #2E5168; }
+.led:last-child { border-right: 0; }
+.led b { font-size: clamp(40px, 4.4vw, 60px); }
+.led .led-pre { margin: 0 0 6px; font-size: 13.5px; color: #93AAB6; }
+.led em { display: block; font-style: normal; font-size: 13px; color: #93AAB6; margin-top: 8px; line-height: 1.35; max-width: 30ch; }
+@media (max-width: 1100px) { .ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); } .led:nth-child(3) { border-right: 0; } .led { border-bottom: 1px solid #2E5168; } }
+@media (max-width: 760px) { .ledger { grid-template-columns: 1fr; } .led:nth-child(n) { border-right: 0; } }
+.ledger-sec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; border-top: 1px solid #2E5168; padding: 14px 0 26px; }
+.ledger-sec button { all: unset; cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+.ledger-sec button:focus-visible { outline: 3px solid #9FD9D1; outline-offset: 4px; border-radius: 6px; }
+.ledger-sec b { font-family: var(--display); font-weight: 700; font-size: 24px; color: #DCE7EC; font-variant-numeric: tabular-nums; }
+.ledger-sec .is-gap b { color: #FF8C73; }
+.ledger-sec span { font-size: 13px; color: #93AAB6; line-height: 1.35; text-decoration: underline; text-decoration-color: #2E5168; text-underline-offset: 3px; }
+.ledger-sec button:hover span { color: #DCE7EC; }
+@media (max-width: 760px) { .ledger-sec { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -413,6 +430,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
     <p class="top-lead">Nenhum deles tem CACON ou UNACON. Este painel reúne o que já existe em cada um, município por município e estabelecimento por estabelecimento: cirurgia oncológica pelo SUS, leitos, serviços no CNES, habilitações e propostas SAIPS.</p>
     <div class="ledger" id="ledger"></div>
     <div class="ledger-plain" id="ledger-plain"></div>
+    <div class="ledger-sec" id="ledger-sec"></div>
   </div>
 </header>
 
@@ -804,6 +822,7 @@ const DATA = {"municipios":[{"ordem":1,"uf":"RJ","regiao":"Sudeste","municipio":
       for (let i = 0; i < 12; i++) { m.leitos_e[i] += e['e' + i]; m.leitos_s[i] += e['s' + i]; }
       e.anos.forEach((v, i) => { m.anos_cir[i] += v; });
     }
+    for (const e of E) { const m = por.get(e.ibge); if (!m || !e.hosp) continue; if (e.e0 > 100) m.hosp100 = (m.hosp100 || 0) + 1; if (e.s0 > 100) m.hosp100sus = (m.hosp100sus || 0) + 1; }
     for (const m of M) { m.leitos_cir_sus = m.leitos_s[1]; m.leitos_cli_sus = m.leitos_s[2]; m.compl_sus = m.leitos_s[8]; m.leitos_exist = m.leitos_e[0]; }
   }
   const media = (l, k) => { const v = l.map((m) => m[k]).filter((x) => typeof x === 'number'); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
@@ -875,14 +894,30 @@ const DATA = {"municipios":[{"ordem":1,"uf":"RJ","regiao":"Sudeste","municipio":
     const comMacro = f.filter((m) => m.cobertura === 'Sim');
     const nM = (l) => new Set(l.map((m) => m.cod_macro)).size;
     const c416 = f.filter((m) => m.cir_0416_12m > 0);
+    const ate100 = f.filter((m) => m.km != null && m.km <= 100), ate1h = ate100.filter((m) => m.min <= 60);
+    const aguardam = f.filter((m) => !!m.proposta_saips);
+    const comCir = f.filter((m) => m.estab_cir_12m > 0), h100 = f.filter((m) => m.hosp100 > 0), h100sus = f.filter((m) => m.hosp100sus > 0);
+    const dos = f.length === 84 ? 'Dos 84' : `Dos ${f.length} do filtro`;
     const items = [
-      [f, f.length === 84 ? 'municípios com 150 mil habitantes ou mais sem CACON/UNACON' : 'municípios no filtro', '', 'Municípios sem CACON/UNACON', '', false],
+      [f, [f.length === 84 ? 'municípios com 150 mil habitantes ou mais não têm CACON/UNACON' : 'municípios do filtro sem CACON/UNACON'], '', 'Municípios sem CACON/UNACON', '', false, null],
+      [ate100, ['municípios sem hospital de câncer estão a até 100 km (~1h) de um CACON/UNACON'], '', 'A até 100 km de um CACON/UNACON', 'Distância de carro por estrada (OSRM), de sede a sede.', false,
+        `${ate1h.length} deles a até 1 hora de carro; tempo médio de ${nf.format(Math.round(media(ate100, 'min') || 0))} min`],
+      [aguardam, ['municípios aguardam portaria de habilitação de serviço de câncer novo'], '', 'Aguardam portaria de serviço novo', 'UNACON nova do Hospital Regional de Tucuruí/PA (SAIPS 223162, etapa final no DRAC), na mesma macrorregião. Nenhuma proposta SAIPS é de um dos 84 municípios.', false,
+        'UNACON nova de Tucuruí/PA (SAIPS 223162), na mesma macro; nenhuma proposta no próprio município'],
+      [comCir, [`${dos.toLowerCase()}, possuem hospital com produção de cirurgia oncológica`], '', 'Com hospital com produção de cirurgia oncológica', 'Cirurgias com CID de neoplasia pelo SUS (AIH) entre out/2025 e set/2026.', false,
+        `${nf.format(comCir.reduce((s, m) => s + m.estab_cir_12m, 0))} hospitais, ${nf.format(comCir.reduce((s, m) => s + (m.cir_12m || 0), 0))} cirurgias em 12 meses`],
+      [h100, [`${dos.toLowerCase()} sem serviço de oncologia, possuem hospital com mais de 100 leitos`], '', 'Com hospital com mais de 100 leitos', 'Leitos de internação existentes no CNES (out/2026).', false,
+        `${h100sus.length} com hospital de mais de 100 leitos SUS`],
+    ];
+    $('#ledger').replaceChildren(...items.map(([lista, txt, c, titulo, sub, porMacro, nota]) => el('button', { class: 'led ' + c, type: 'button', onclick: () => abrirLista(titulo, sub, lista, porMacro, true) },
+      txt.length > 1 ? el('span', { class: 'led-pre' }, txt[0]) : '', el('b', {}, nf.format(lista.length)), el('span', {}, txt[txt.length - 1]), nota ? el('em', {}, nota) : '', el('small', {}, 'Ver a lista'))));
+    const sec = [
       [comMacro, `estão em macrorregião que já tem CACON/UNACON (${nM(comMacro)} macrorregiões)`, '', 'Em macrorregião que já tem CACON/UNACON', 'O município não tem serviço habilitado, mas outro município da macrorregião tem.', true],
       [semMacro, `estão em macrorregião sem nenhum CACON/UNACON (${nM(semMacro)} macrorregiões)`, 'is-gap', 'Em macrorregião sem CACON/UNACON', 'Nenhum município da macrorregião tem CACON ou UNACON habilitado.', true],
       [c416, 'fazem cirurgia do subgrupo 04.16 (Cirurgia em oncologia) pelo SUS', '', 'Fazem cirurgia do subgrupo 04.16', 'Cirurgias do subgrupo 04.16 pelo SUS entre out/2025 e set/2026.', false],
     ];
-    $('#ledger').replaceChildren(...items.map(([lista, l, c, titulo, sub, porMacro]) => el('button', { class: 'led ' + c, type: 'button', onclick: () => abrirLista(titulo, sub, lista, porMacro) },
-      el('b', {}, nf.format(lista.length)), el('span', {}, l), el('small', {}, 'Ver a lista'))));
+    $('#ledger-sec').replaceChildren(...sec.map(([lista, l, c, titulo, sub, porMacro]) => el('button', { class: c, type: 'button', onclick: () => abrirLista(titulo, sub, lista, porMacro) },
+      el('b', {}, nf.format(lista.length)), el('span', {}, l))));
     const sum = (k) => f.reduce((s, m) => s + (m[k] || 0), 0);
     $('#ledger-plain').replaceChildren(
       el('div', {}, el('b', {}, nf1.format(sum('populacao') / 1e6) + ' mi'), el('span', {}, 'habitantes nesses municípios (IBGE 2026)')),
