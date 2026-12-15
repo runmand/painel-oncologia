@@ -443,15 +443,44 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 .cs-leg span { display: inline-flex; align-items: center; gap: 6px; }
 .cs-st { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .cs-st.ok, .cs-pill.ok { background: #DDF0EC; color: #0A5753; }
-.cs-st.def, .cs-pill.def { background: #FBE3C8; color: #8A4B08; }
-.cs-st.sem, .cs-pill.sem { background: #F6D9D6; color: #9C2F1E; }
-.cs-st.ok { border: 1px solid #7FC4B8; } .cs-st.def { border: 1px solid #E3A35B; } .cs-st.sem { border: 1px solid #E09A8F; }
+.cs-st.def, .cs-pill.def { background: #FBDCD8; color: #9C1F2E; }
+.cs-st.sem, .cs-pill.sem { background: #F1C3BD; color: #6B0E1E; }
+.cs-st.ok { border: 1px solid #7FC4B8; } .cs-st.def { border: 1px solid #D7263D; } .cs-st.sem { border: 1px solid #7A1022; }
 .cs-pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 #tab-cs td:last-child { min-width: 260px; }
 #tab-cs td.muni { min-width: 180px; }
 tr.cs-mil td { background: #FFF6E6; }
 .cs-h3 { font-family: var(--display); font-size: 20px; color: var(--ink); margin: 28px 0 4px; }
 #seg-cs2 { margin-left: 4px; }
+/* mapa de casos (v8) */
+#cs-mapa { margin: 6px 0 22px; }
+#cs-mapa .mp-box svg { height: 600px; }
+#cs-mapa .mp-side { max-height: 602px; }
+.cm-tit { font-family: var(--display); font-size: 17px; color: var(--ink); }
+.cm-leg i { border-radius: 50%; }
+.cm-uf { fill: none; stroke: #5E7480; stroke-width: 1.1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.cm-area { stroke: #fff; stroke-width: .6px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.cm-area.off { fill: #E3E8EA; cursor: default; }
+.cm-area.st-ok { fill: #CDEBE2; } .cm-area.st-def { fill: #F8D3CF; } .cm-area.st-sem { fill: #EDB6B0; }
+.cm-area:hover, .cm-area.sel { stroke: #10293A; stroke-width: 2px; }
+.cm-c { fill-opacity: .78; stroke: #fff; stroke-width: 1.2px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.cm-c.st-ok { fill: #1A9E77; } .cm-c.st-def { fill: #D7263D; } .cm-c.st-sem { fill: #7A1022; }
+.cm-c.sel, .cm-c:hover { stroke: #10293A; stroke-width: 2.5px; fill-opacity: .95; }
+.cm-m { fill: #10293A; stroke: #fff; stroke-width: 1px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.cm-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+.cm-sum div { border-radius: 10px; padding: 8px 10px; }
+.cm-sum b { display: block; font-size: 24px; font-family: var(--display); }
+.cm-sum span { font-size: 12.5px; }
+.cm-sum .st-ok { background: #DDF0EC; color: #0A5753; } .cm-sum .st-def { background: #FBDCD8; color: #9C1F2E; } .cm-sum .st-sem { background: #F1C3BD; color: #6B0E1E; }
+.cm-pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 13px; }
+.cm-pill.st-ok { background: #DDF0EC; color: #0A5753 !important; } .cm-pill.st-def { background: #FBDCD8; color: #9C1F2E !important; } .cm-pill.st-sem { background: #F1C3BD; color: #6B0E1E !important; }
+.cm-dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 10px 0; }
+.cm-dl dt { color: var(--muted); } .cm-dl dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cm-rank li { padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.cm-rank span { color: var(--muted); }
+.cm-side ul li { padding: 3px 0; }
+.cm-nota { font-size: 12.5px; margin-top: 12px !important; }
+@media (max-width: 900px) { #cs-mapa .mp-grid { grid-template-columns: 1fr; } #cs-mapa .mp-box svg { height: 460px; } }
 </style>
 </head>
 <body>
@@ -547,6 +576,7 @@ tr.cs-mil td { background: #FFF6E6; }
         <span class="status" id="n-cs"></span>
       </div>
       <div class="cs-leg"><span><i class="cs-st ok"></i>Dá conta: CACON/UNACON × 1.000 ≥ casos</span><span><i class="cs-st def"></i>Não dá conta: casos acima da capacidade</span><span><i class="cs-st sem"></i>Sem CACON/UNACON na área</span></div>
+      <div id="cs-mapa"></div>
       <div class="tbl-wrap"><table id="tab-cs"><thead><tr></tr></thead><tbody></tbody></table></div>
       <h3 class="cs-h3">Os 84 municípios: casos próprios e situação da rede onde estão</h3>
       <p class="status" style="margin:0 0 10px">Em destaque, os municípios que sozinhos passam de 1.000 casos novos SUS-dependentes por ano, o parâmetro de um hospital habilitado. A distância até o acelerador linear é a da planilha de radioterapia, que parece considerar só equipamentos da própria UF.</p>
@@ -1333,6 +1363,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
         el('td', { class: 'num ' + (a.saldo < 0 ? 'gaptxt' : '') }, (a.saldo > 0 ? '+' : '') + nf.format(a.saldo)), el('td', { class: 'num' }, a.por_serv ? nf.format(Math.round(a.por_serv)) : '–'),
         el('td', {}, stEl(a)), el('td', {}, ms.length ? ms.map((m) => `${m.municipio} (${nf.format(Math.round(m.casos))})`).join(', ') : el('span', { class: 'zero' }, '–')));
     }));
+    document.dispatchEvent(new CustomEvent('casos:render'));
     const t2 = $('#tab-cs84');
     const C84 = [['municipio', 'Município'], ['uf', 'UF'], ['pop_sus', 'População SUS-dependente', 'num'], ['casos', 'Casos novos SUS/ano', 'num'], ['casos_rt', 'Precisam de radioterapia (60%)', 'num'], ['pct_reg', '% dos casos da região', 'num'],
       ['reg_st', 'Rede na região de saúde'], ['mac_st', 'Rede na macrorregião'], ['km', 'Km até CACON/UNACON (carro)', 'num'], ['dist_acel', 'Km até acelerador linear (planilha RT)', 'num']];
@@ -1641,6 +1672,8 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
     aoSelecionar: (fn) => { listeners.push(fn); },
     definirDistancias: (obj) => { Object.assign(DIST, obj); aplicarDist(); renderAll(); if (S.sel) abrirFicha(S.sel); },
     municipiosFiltrados: () => filtrados(),
+    abrirLista,
+    casosEstado: () => ({ nivel: S.cs, so84: S.cs2 === '84', ids: new Set(filtrados().map((m) => m.ibge)), uf: S.uf, reg: S.reg }),
   };
 
   // ---------- render ----------
@@ -1889,6 +1922,162 @@ GEO.mun = [{"c":"110001","n":"Alta Floresta D'Oeste","uf":"RO","d":"M280.8 465.5
   P.definirDistancias(Object.fromEntries(Object.entries(DIST).map(([k, v]) => [k, { destino: v.destino, km: v.km, minutos: v.min, tipo: hab.get(v.ib) ? (hab.get(v.ib).CACON ? 'CACON' : 'UNACON') : null }])));
 })();
 
+</script>
+<script>
+(function () {
+  'use strict';
+  const P = window.PainelOnco, G = GEO, PT = G.pts;
+  const root = document.getElementById('cs-mapa'); if (!root) return;
+  const nf = new Intl.NumberFormat('pt-BR'), nf1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+  const NS = 'http://www.w3.org/2000/svg';
+  const h = (tag, a, ...k) => { const e = document.createElement(tag); for (const [n, v] of Object.entries(a || {})) { if (n.startsWith('on')) e[n] = v; else e.setAttribute(n, v); } e.append(...k.flat().filter((x) => x !== null && x !== false && x !== undefined)); return e; };
+  const s = (tag, a) => { const e = document.createElementNS(NS, tag); for (const [n, v] of Object.entries(a || {})) e.setAttribute(n, v); return e; };
+  const FULL = { x: 0, y: 0, w: 980, h: 990 };
+  const COR = { ok: '#1A9E77', def: '#D7263D', sem: '#7A1022' };
+  const TXT = { ok: 'Dá conta', def: 'Não dá conta', sem: 'Sem CACON/UNACON' };
+  const AREA = { reg: new Map(CASOS.reg.map((a) => [a.c, a])), mac: new Map(CASOS.mac.map((a) => [a.c, a])) };
+  const SHAPE = { reg: G.reg, mac: G.macro };
+
+  // centróide do maior anel de cada área (para o círculo)
+  const centro = (d) => {
+    let best = null, bestA = 0;
+    for (const ring of d.split('M').filter(Boolean)) {
+      const n = ring.match(/-?\d+(?:\.\d+)?/g).map(Number); let A = 0, cx = 0, cy = 0;
+      const N = Math.floor(n.length / 2);
+      for (let i = 0; i < N; i++) { const j = (i + 1) % N, x0 = n[2 * i], y0 = n[2 * i + 1], x1 = n[2 * j], y1 = n[2 * j + 1]; const f = x0 * y1 - x1 * y0; A += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f; }
+      if (!A) continue;
+      if (Math.abs(A) > bestA) { bestA = Math.abs(A); best = [cx / (3 * A), cy / (3 * A)]; }
+    }
+    return best;
+  };
+  const caixa = (d) => { const n = d.match(/-?\d+(?:\.\d+)?/g).map(Number); let b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < n.length; i += 2) { b = [Math.min(b[0], n[i]), Math.min(b[1], n[i + 1]), Math.max(b[2], n[i]), Math.max(b[3], n[i + 1])]; } return b; };
+  for (const k of ['reg', 'mac']) for (const g of SHAPE[k]) { const a = AREA[k].get(g.c); if (a) { a.d = g.d; a.ctr = centro(g.d); a.bb = caixa(g.d); } }
+
+  // ---------- estrutura ----------
+  const tip = h('div', { class: 'mp-tip' }); tip.hidden = true; document.body.append(tip);
+  const dica = (el, txt) => {
+    el.addEventListener('pointermove', (e) => { tip.textContent = txt(); tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 290) + 'px'; tip.style.top = e.clientY + 14 + 'px'; });
+    el.addEventListener('pointerleave', () => { tip.hidden = true; });
+  };
+  const svg = s('svg', { role: 'img', 'aria-label': 'Mapa: casos novos de câncer por área e se os CACON/UNACON dão conta' });
+  const gUF = s('g'), gA = s('g'), gC = s('g'), gM = s('g'); svg.append(gA, gUF, gC, gM);
+  for (const u of G.uf) gUF.append(s('path', { d: u.d, class: 'cm-uf' }));
+  const side = h('aside', { class: 'mp-side cm-side' });
+  const ver84 = h('input', { type: 'checkbox' }); ver84.checked = true; ver84.onchange = () => desenha();
+  const leg = h('div', { class: 'mp-leg cm-leg' },
+    ...['ok', 'def', 'sem'].map((k) => h('span', null, h('i', { style: `background:${COR[k]}` }), TXT[k])),
+    h('span', null, 'Tamanho do círculo = casos novos SUS por ano'),
+    h('label', null, ver84, h('i', { style: 'background:#10293A;width:7px;height:7px' }), 'Mostrar os 84 municípios'));
+  const zoom = h('div', { class: 'mp-zoom' },
+    h('button', { type: 'button', 'aria-label': 'Aproximar', onclick: () => escala(1 / 1.5) }, '+'),
+    h('button', { type: 'button', 'aria-label': 'Afastar', onclick: () => escala(1.5) }, '−'),
+    h('button', { type: 'button', onclick: () => { sel = null; enquadra(true); desenha(); } }, 'Brasil inteiro'));
+  root.append(h('div', { class: 'mp-tools' }, h('strong', { class: 'cm-tit' }, 'Mapa da capacidade da rede'), leg), h('div', { class: 'mp-grid' }, h('div', { class: 'mp-box' }, svg, zoom), side));
+
+  // ---------- visão ----------
+  let view = { ...FULL }, sel = null, ultimo = '', drag = null, moveu = false;
+  const px = () => { const r = svg.getBoundingClientRect(); return Math.max(view.w / (r.width || 800), view.h / (r.height || 600)); };
+  const raios = () => { const u = px(); gC.querySelectorAll('circle').forEach((c) => c.setAttribute('r', c.dataset.r * u)); gM.querySelectorAll('circle').forEach((c) => c.setAttribute('r', 2.6 * u)); gC.querySelectorAll('text').forEach((t) => t.setAttribute('font-size', 11 * u)); };
+  const aplica = () => { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); raios(); };
+  function fit(b) {
+    if (!b) view = { ...FULL };
+    else { const w = Math.max(b[2] - b[0], 25), ht = Math.max(b[3] - b[1], 25); view = { x: (b[0] + b[2]) / 2 - w * 0.6, y: (b[1] + b[3]) / 2 - ht * 0.6, w: w * 1.2, h: ht * 1.2 }; }
+    aplica();
+  }
+  function escala(f) { const w = Math.min(FULL.w * 1.2, Math.max(15, view.w * f)), k = w / view.w; view = { x: view.x + view.w * (1 - k) / 2, y: view.y + view.h * (1 - k) / 2, w, h: view.h * k }; aplica(); }
+  svg.addEventListener('wheel', (e) => {
+    const passo = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    const w = Math.min(FULL.w * 1.2, Math.max(15, view.w * Math.exp(Math.max(-120, Math.min(120, passo)) * 0.002)));
+    if (w === view.w) return;
+    e.preventDefault(); tip.hidden = true;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()), k = w / view.w;
+    view = { x: p.x - (p.x - view.x) * k, y: p.y - (p.y - view.y) * k, w, h: view.h * k }; aplica();
+  }, { passive: false });
+  svg.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, v: { ...view }, u: px() }; moveu = false; });
+  window.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) moveu = true; if (moveu) { view.x = drag.v.x - dx * drag.u; view.y = drag.v.y - dy * drag.u; aplica(); } });
+  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('resize', raios);
+
+  // ---------- dados do estado atual ----------
+  const estado = () => P.casosEstado();
+  const UFR = { AC: 'Norte', AM: 'Norte', AP: 'Norte', PA: 'Norte', RO: 'Norte', RR: 'Norte', TO: 'Norte', AL: 'Nordeste', BA: 'Nordeste', CE: 'Nordeste', MA: 'Nordeste', PB: 'Nordeste', PE: 'Nordeste', PI: 'Nordeste', RN: 'Nordeste', SE: 'Nordeste', DF: 'Centro-Oeste', GO: 'Centro-Oeste', MS: 'Centro-Oeste', MT: 'Centro-Oeste', ES: 'Sudeste', MG: 'Sudeste', RJ: 'Sudeste', SP: 'Sudeste', PR: 'Sul', RS: 'Sul', SC: 'Sul' };
+  function lista(E) {
+    const L = (E.nivel === 'reg' ? CASOS.reg : CASOS.mac).filter((a) => a.d);
+    return L.map((a) => {
+      const noFiltro = (!E.uf || a.uf === E.uf) && (!E.reg || UFR[a.uf] === E.reg);
+      const ms = a.m84.filter((m) => E.ids.has(m.ibge));
+      return { a, ms, ativo: noFiltro && (!E.so84 || ms.length > 0) };
+    });
+  }
+  function enquadra(forca) {
+    const E = estado(), chave = `${E.nivel}|${E.uf}|${E.reg}`;
+    if (!forca && chave === ultimo) return; ultimo = chave;
+    const L = lista(E).filter((x) => x.ativo);
+    if (!E.uf && !E.reg || !L.length) { fit(null); return; }
+    fit(L.reduce((b, x) => [Math.min(b[0], x.a.bb[0]), Math.min(b[1], x.a.bb[1]), Math.max(b[2], x.a.bb[2]), Math.max(b[3], x.a.bb[3])], [1e9, 1e9, -1e9, -1e9]));
+  }
+  const faltaTxt = (a) => (a.st === 'ok' ? `Sobra capacidade para ${nf.format(a.saldo)} casos` : a.st === 'sem' ? `Nenhum serviço; precisaria de ${nf1.format(a.nec)} pelo parâmetro` : `Faltam ${nf.format(-a.saldo)} casos de capacidade (≈ ${nf1.format(a.nec - a.tot)} serviço${a.nec - a.tot >= 2 ? 's' : ''})`);
+  const dicaA = (x) => `${x.a.n} (${x.a.uf})\n${TXT[x.a.st]}\n${nf.format(x.a.casos)} casos novos SUS/ano\n${x.a.tot} CACON/UNACON (capacidade ${nf.format(x.a.cap)})\n${faltaTxt(x.a)}` + (x.ms.length ? `\n${x.ms.length} dos 84: ${x.ms.map((m) => m.municipio).join(', ')}` : '');
+
+  function desenha() {
+    const E = estado(), L = lista(E);
+    const max = Math.sqrt(Math.max(...L.filter((x) => x.ativo).map((x) => x.a.casos), 1));
+    const R = E.nivel === 'reg' ? 22 : 30;
+    gA.replaceChildren(...L.map((x) => {
+      const p = s('path', { d: x.a.d, class: 'cm-area ' + (x.ativo ? 'st-' + x.a.st : 'off') + (sel === x.a.c ? ' sel' : ''), 'fill-rule': 'evenodd' });
+      if (x.ativo) { dica(p, () => dicaA(x)); p.addEventListener('click', () => { if (!moveu) seleciona(x.a.c, true); }); }
+      return p;
+    }));
+    const ativos = L.filter((x) => x.ativo).sort((p, q) => q.a.casos - p.a.casos);
+    gC.replaceChildren(...ativos.flatMap((x) => {
+      const r = 3 + (R - 3) * Math.sqrt(x.a.casos) / max;
+      const c = s('circle', { cx: x.a.ctr[0], cy: x.a.ctr[1], 'data-r': r, class: 'cm-c st-' + x.a.st + (sel === x.a.c ? ' sel' : '') });
+      dica(c, () => dicaA(x)); c.addEventListener('click', () => { if (!moveu) seleciona(x.a.c, true); });
+      return [c];
+    }));
+    gM.replaceChildren(...(ver84.checked ? [...E.ids].filter((ib) => PT[ib]).map((ib) => {
+      const m = P.dados.municipios.find((z) => z.ibge === ib);
+      const c = s('circle', { cx: PT[ib].x, cy: PT[ib].y, class: 'cm-m' });
+      dica(c, () => `${m.municipio} (${m.uf})\nUm dos 84 sem CACON/UNACON\n${nf.format(Math.round(m.casos || 0))} casos novos SUS/ano\nClique para abrir a ficha`);
+      c.addEventListener('click', (e) => { e.stopPropagation(); if (!moveu) P.abrirFicha(ib); });
+      return c;
+    }) : []));
+    raios(); lateral(E, L);
+  }
+  function seleciona(c, zoom) {
+    sel = sel === c && !zoom ? null : c;
+    const E = estado(), x = lista(E).find((y) => y.a.c === sel);
+    if (x && zoom) fit(x.a.bb);
+    desenha();
+  }
+  function lateral(E, L) {
+    const nome = E.nivel === 'reg' ? 'regiões de saúde' : 'macrorregiões';
+    const x = sel && L.find((y) => y.a.c === sel && y.ativo);
+    if (x) {
+      const a = x.a;
+      side.replaceChildren(h('button', { type: 'button', class: 'linkbtn', onclick: () => { sel = null; desenha(); } }, '← voltar ao resumo'),
+        h('h3', null, a.n), h('p', null, `${a.uf} · ${E.nivel === 'reg' ? 'Região de saúde' : 'Macrorregião de saúde'}`),
+        h('p', { class: 'cm-pill st-' + a.st }, TXT[a.st]),
+        h('dl', { class: 'cm-dl' }, ...[['Casos novos SUS/ano', nf.format(a.casos)], ['Precisam de radioterapia (60%)', nf.format(a.rt)], ['CACON / UNACON', `${a.cacon} / ${a.unacon}`],
+          ['Serviços pelo parâmetro', nf1.format(a.nec)], ['Capacidade (serviços × 1.000)', nf.format(a.cap)], ['Saldo', (a.saldo > 0 ? '+' : '') + nf.format(a.saldo)]].flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])),
+        h('p', null, faltaTxt(a) + '.'),
+        h('h4', null, x.ms.length ? `${x.ms.length} dos 84 nesta área` : 'Nenhum dos 84 nesta área'),
+        h('ul', null, ...x.ms.sort((p, q) => (q.casos || 0) - (p.casos || 0)).map((m) => h('li', null, h('button', { type: 'button', class: 'linkbtn', onclick: () => P.abrirFicha(m.ibge) }, m.municipio), ` · ${nf.format(Math.round(m.casos || 0))} casos/ano`))));
+      return;
+    }
+    const A = L.filter((y) => y.ativo), cnt = (k) => A.filter((y) => y.a.st === k).length;
+    const piores = A.filter((y) => y.a.st !== 'ok').sort((p, q) => p.a.saldo - q.a.saldo).slice(0, 12);
+    side.replaceChildren(h('h3', null, `${A.length} ${nome}`), h('p', null, E.so84 ? 'Só as áreas com algum dos 84 municípios (troque nos botões acima da tabela).' : 'Todas as áreas.'),
+      h('div', { class: 'cm-sum' }, ...['ok', 'def', 'sem'].map((k) => h('div', { class: 'st-' + k }, h('b', null, cnt(k)), h('span', null, TXT[k])))),
+      h('h4', null, 'Onde mais falta capacidade'),
+      h('ul', { class: 'cm-rank' }, ...piores.map((y) => h('li', null, h('button', { type: 'button', class: 'linkbtn', onclick: () => seleciona(y.a.c, true) }, `${y.a.n} (${y.a.uf})`),
+        h('span', null, y.a.st === 'sem' ? ` · sem serviço, ${nf.format(y.a.casos)} casos` : ` · faltam ${nf.format(-y.a.saldo)} casos`)))),
+      h('p', { class: 'cm-nota' }, 'Clique numa área ou círculo para ver os números e os municípios dos 84. Parâmetro: 1 CACON/UNACON para cada 1.000 casos novos por ano (Portaria SAES/MS nº 1.399/2019, art. 8º, § 4º).'));
+  }
+  document.addEventListener('casos:render', () => { const E = estado(); if (sel && !lista(E).some((y) => y.a.c === sel && y.ativo)) sel = null; enquadra(false); desenha(); });
+  enquadra(true); desenha();
+  new ResizeObserver(raios).observe(svg);
+})();
 </script>
 </body>
 </html>
