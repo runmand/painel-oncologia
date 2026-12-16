@@ -1,4 +1,4 @@
-# Painel: oncologia no SUS nos 84 municípios sem CACON/UNACON
+# Painel: oncologia no SUS nos 80 municípios sem CACON/UNACON
 
 Municípios com 150 mil habitantes ou mais sem serviço habilitado em oncologia (CACON/UNACON).
 
