@@ -774,7 +774,7 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
           <li>IBGE, estimativas da população em 1º de julho de 2026 (revisão de 29/10/2026).</li>
           <li>CNES, competência outubro de 2026: estabelecimentos com serviços especializados e leitos.</li>
           <li>SIH/AIH, janeiro de 2020 a setembro de 2026, processado em 08/12/2026.</li>
-          <li>Propostas em andamento: planilha de monitoramento SAIPS de 17/12/2026 (CGCAN). Pedido que não está nessa planilha é considerado não aberto.</li>
+          <li>Propostas em andamento: planilha de monitoramento SAIPS de 17/12/2026 (CGCAN). Pedido que não está nessa planilha é considerado não aberto, exceto a radioterapia da ONCOCENTER/HGV em Teresina (17.15), que tem processo no SEI (NUP 25000.124458/2026-21), confirmado pela área técnica.</li>
           <li>Radioterapia: produção SUS (SIA/APAC) por estabelecimento, jan/2020 a jun/2026 (base de jun/2026). No critério 4, soma dos tratamentos de teleterapia de jul/2025 a jun/2026 na macrorregião, sem braquiterapia, narcose e doença benigna.</li>
           <li>Opinião dos gestores: formulário “Fortalecimento da Rede de Prevenção e Controle do Câncer” (Microsoft Forms), respostas até 17/12/2026.</li>
           <li>Planos estaduais de atenção oncológica recebidos em 17/12/2026 e consolidado das respostas ao SEI sobre a situação dos planos. MG e MS não têm plano. Arquivos: <span id="fontes-planos"></span>. Os planos do RJ (preliminar) e de RR (em elaboração) foram usados na análise, mas não estão publicados aqui.</li>
@@ -1336,7 +1336,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
       el('strong', {}, `${p.municipio} (${p.uf}): ${p.estabelecimento}`),
       el('small', {}, p.habilitacao),
       el('small', { class: 's-atual' }, p.hab_atual),
-      el('small', {}, `Situação no SAIPS em 17/12/2026: ${p.sit_ms}.`),
+      el('small', {}, `Situação em 17/12/2026: ${p.sit_ms}.`),
       el('small', {}, `Entrada ${p.entrada.split('-').reverse().join('/')}, ${p.valor === null ? 'sem impacto financeiro informado' : brl.format(p.valor)}${p.nup ? ', NUP ' + p.nup : ', sem NUP: o processo só vai para o SEI depois da aprovação no SAIPS'}`),
       p.obs ? el('small', {}, `Observação na planilha: ${p.obs}`) : null,
       el('small', {}, p.efeito))));
