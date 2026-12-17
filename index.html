@@ -1337,7 +1337,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
       el('small', {}, p.habilitacao),
       el('small', { class: 's-atual' }, p.hab_atual),
       el('small', {}, `Situação no SAIPS em 17/12/2026: ${p.sit_ms}.`),
-      el('small', {}, `Entrada ${p.entrada.split('-').reverse().join('/')}, ${p.valor === null ? 'sem impacto financeiro informado' : brl.format(p.valor)}${p.nup ? ', NUP ' + p.nup : ''}`),
+      el('small', {}, `Entrada ${p.entrada.split('-').reverse().join('/')}, ${p.valor === null ? 'sem impacto financeiro informado' : brl.format(p.valor)}${p.nup ? ', NUP ' + p.nup : ', sem NUP: o processo só vai para o SEI depois da aprovação no SAIPS'}`),
       p.obs ? el('small', {}, `Observação na planilha: ${p.obs}`) : null,
       el('small', {}, p.efeito))));
   }
@@ -1872,7 +1872,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
       { name: 'Planos estaduais', note: 'Planos estaduais de atenção oncológica recebidos em 17/12/2026 e situação no consolidado das respostas ao SEI.', rows: PLANOS.map((p) => ({ ...p, arqs: (p.arq || []).map((f) => location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'planos/' + f).join(' ') || p.obs || '', doc: p.doc || 'Nenhum documento recebido', n43: SEL.lista.filter((o) => o.uf === p.uf).length, resp: GEST.respostas.some((r) => r.uf === p.uf) ? 'Sim' : 'Não' })), columns: [
         { h: 'UF', k: 'uf', t: 's', w: 5 }, { h: 'Documento recebido', k: 'doc', t: 's', w: 80 }, { h: 'Situação (consolidado SEI)', k: 'sit', t: 's', w: 34 }, { h: 'Respondeu o formulário', k: 'resp', t: 's', w: 12 }, { h: 'Selecionados (43) na UF', k: 'n43', t: 'n' }, { h: 'Arquivo no painel', k: 'arqs', t: 's', w: 90 }] },
       { name: 'Propostas em andamento', note: 'Propostas SAIPS de oncologia em andamento na planilha de monitoramento de 17/12/2026. Valor: impacto financeiro anual (ou parcela única, quando é o caso).', rows: PROPS, columns: [
-        { h: 'Proposta SAIPS nº', k: 'saips', t: 's', w: 12 }, { h: 'CNES', k: 'cnes', t: 's', w: 10 }, { h: 'Situação no SAIPS em 17/12', k: 'sit_ms', t: 's', w: 22 }, { h: 'NUP', k: 'nup', t: 's', w: 22 }, { h: 'Estabelecimento', k: 'estabelecimento', t: 's', w: 40 }, { h: 'UF', k: 'uf', t: 's', w: 5 },
+        { h: 'Proposta SAIPS nº', k: 'saips', t: 's', w: 12 }, { h: 'CNES', k: 'cnes', t: 's', w: 10 }, { h: 'Situação no SAIPS em 17/12', k: 'sit_ms', t: 's', w: 22 }, { h: 'NUP', k: (p) => p.nup || 'Sem NUP (só vai para o SEI depois de aprovado no SAIPS)', t: 's', w: 30 }, { h: 'Estabelecimento', k: 'estabelecimento', t: 's', w: 40 }, { h: 'UF', k: 'uf', t: 's', w: 5 },
         { h: 'Município', k: 'municipio', t: 's', w: 18 }, { h: 'Habilitação solicitada', k: 'habilitacao', t: 's', w: 44 }, { h: 'Tipo', k: 'tipo', t: 's', w: 24 }, { h: 'Entrada', k: 'entrada', t: 's', w: 11 },
         { h: 'Situação da habilitação', k: (p) => ({ Nova: 'Habilitação nova', 'Alteração': 'Alteração de habilitação', Rastreamento: 'Rastreamento ou diagnóstico' })[p.situacao_hab], t: 's', w: 24 }, { h: 'O que diz o cadastro de oncologia', k: 'hab_atual', t: 's', w: 50 }, { h: 'Observação na planilha', k: 'obs', t: 's', w: 40 }, { h: 'Valor (R$)', k: 'valor', t: 'd', w: 15 }, { h: 'Macrorregião', k: 'macrorregiao', t: 's', w: 26 },
         { h: 'Relação com os 80 municípios', k: 'efeito', t: 's', w: 80 }] },
