@@ -493,6 +493,7 @@ tr.cs-mil td { background: #FFF6E6; }
 .sl-txt { min-width: 230px; }
 .sl-pill.s-pe { border: 1px dashed currentColor; }
 #sl-mapa, #f91-mapa { margin: 6px 0 22px; }
+.f91-alerta { border: 1px solid #E0B04A; border-left: 5px solid #D49B2C; background: #FFF8E6; border-radius: 12px; padding: 12px 16px; margin: 0 0 18px; font-size: 14px; color: #4A3A10; } .f91-alerta b { color: #7A5600; } .f91-alerta span { display: block; margin-top: 6px; color: #5E4B1A; font-size: 13.5px; }
 #f91-mapa .mp-box svg { height: 620px; } #f91-mapa .mp-side { max-height: 622px; overflow: auto; }
 #f91-kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } #f91-kpis > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 #f91-tab table { width: 100%; border-collapse: collapse; font-size: 13.5px; } #f91-tab th, #f91-tab td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } #f91-tab th { position: sticky; top: 0; background: var(--card); } #f91-tab td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -629,6 +630,7 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
         <p>Estudo dos 91 municípios com 100.000 a 149.999 habitantes (IBGE/RIPSA 2026) que não têm CACON nem UNACON (cadastro de 20/10/2026). O corte de 100 mil é o percentil 25 da população dos municípios que hoje têm CACON/UNACON (108.566 hab.; 103.858 sem as capitais). <strong>As distâncias levaram em consideração os CACON/UNACON habilitados e também os 45 municípios escolhidos previamente, como se já tivessem serviço</strong>, para não indicar um município que vai ficar muito perto de um serviço que já existe ou que já está previsto. Para cada município, a referência é a mais próxima entre as duas: distância de carro de sede a sede (OSRM, sobre o mapa do OpenStreetMap).</p>
       </div>
       <div class="rc-kpis" id="f91-kpis"></div>
+      <div class="f91-alerta" id="f91-alerta" role="note"></div>
       <div id="f91-mapa"></div>
       <h3 class="gs-h">Tabela dos 91 (da referência mais distante para a mais próxima)</h3>
       <div class="tbl-wrap" id="f91-tab"></div>
@@ -2386,6 +2388,8 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
       h('tbody', null, ...L.map((o) => h('tr', { style: 'cursor:default' }, h('td', { class: 'muni' }, o.n, o.obs ? h('div', { class: 'sl-sub' }, o.obs) : null), h('td', null, o.uf), h('td', { class: 'num' }, nf.format(o.pop)), h('td', null, o.hd), h('td', { class: 'num' }, o.hk), h('td', null, o.sd || '–'), h('td', { class: 'num' }, o.sk ?? '–'),
         h('td', null, h('span', { class: 'sl-pill ' + (o.rt === 'sel' ? 's-macro' : 's-sim') }, o.rt === 'sel' ? 'Um dos 45' : 'Habilitado'), ' ', o.rd), h('td', { class: 'num' }, h('b', null, o.rk)), h('td', { class: 'num' }, o.rm), h('td', null, o.h100 ? 'Sim' : 'Não'), h('td', { class: 'num' }, o.uti || '–'), h('td', { class: 'num' }, o.tc ? nf.format(o.tc) : '–'), h('td', { class: 'num' }, o.ap ? nf.format(o.ap) : '–'), h('td', { class: 'num' }, o.co ? nf.format(o.co) : '–'), h('td', { class: 'num' }, h('b', null, o.cap5)), h('td', null, h('span', { class: 'sl-pill ' + (o.dupla === 'ambas' ? 's-sim' : o.dupla === 'nao' ? 's-nao' : 's-macro') }, DTX[o.dupla])))))));
   }
+  const al = document.getElementById('f91-alerta');
+  if (al) { const L = F91.filter((o) => o.rk > 100).sort((a, b) => b.rk - a.rk); al.replaceChildren(h('b', null, `⚠ Em discussão, não definido: `), `possível critério de escolha. Os ${L.length} municípios cuja referência mais próxima (CACON/UNACON habilitado ou um dos 45) fica a mais de 100 km poderiam entrar como prioridade.`, h('span', null, L.map((o) => `${o.n} (${o.uf}, ${o.rk} km)`).join(' · ') + '. Em Parintins, Breves e Cametá o acesso é fluvial e a distância de estrada não representa o acesso real.')); }
   const k = document.getElementById('f91-kpis');
   if (k) { const n = (f) => F91.filter(f).length; k.replaceChildren(...[[F91.length, 'municípios de 100 a 149.999 hab. (IBGE 2026), nenhum com CACON/UNACON (cadastro 20/10/2026)'], [n((o) => o.rk > 100), 'a mais de 100 km da referência mais próxima'], [n((o) => o.rk > 60 && o.rk <= 100), 'entre 61 e 100 km'], [n((o) => o.rk <= 60), 'a até 60 km (perto de serviço existente ou de um dos 45)'], [n((o) => o.rt === 'sel'), 'têm um dos 45 escolhidos mais perto que qualquer habilitado'], [n((o) => o.cap5 >= 4), 'com capacidade instalada de 4 ou 5 itens'], [n((o) => o.dupla === 'ambas'), 'em macro com dupla hipossuficiência em cirurgia e radioterapia']].map(([v, t]) => h('div', { class: 'kb' }, h('b', null, String(v)), h('span', null, ' ' + t)))); }
   const xs = F91.map((o) => xy(o.c)).filter(Boolean);
