@@ -491,6 +491,7 @@ tr.cs-mil td { background: #FFF6E6; }
 #tab-sl .sl-pill.s-sim { background: #DDF0EC; color: #0A5753; }
 .sl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 320px; white-space: normal; }
 .sl-txt { min-width: 230px; }
+.sl-alerta { color: #8A4B00 !important; font-weight: 600; }
 .sl-pill.s-pe { border: 1px dashed currentColor; }
 #sl-mapa, #f91-mapa { margin: 6px 0 22px; }
 .f91-resumo { font-size: 14px; margin: 0 0 10px; color: var(--ink); }
@@ -1522,9 +1523,14 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
     const amp = PROPS.filter((p) => p.situacao_hab === 'Alteração' && /^17\.0[6-9]|^17\.1[0-5]/.test(p.habilitacao || '') && p.uf === o.uf && norm(p.macrorregiao || '') === norm(o.macro || ''));
     const ampT = amp.length ? ' Ampliação de serviço já habilitado na macro: ' + amp.map((p) => `${p.municipio}, ${p.habilitacao.split(' - ')[0]} (${ref(p)})`).join('; ') : '';
     const refs = (L) => [...new Set(L.map((p) => p.municipio))].join(' e ');
+    const outra = PROPS.filter((p) => /^17\.0[6-9]|^17\.1[0-5]/.test(p.habilitacao || '') && p.uf === o.uf && norm(p.macrorregiao || '') !== norm(o.macro || '') && p.municipio !== o.n);
+    const outT = outra.length ? `O estado já tem habilitação em curso em outra macro: ${outra.map((p) => `${p.municipio} (${p.macrorregiao}; ${p.habilitacao.split(' - ')[0]} ${p.situacao_hab === 'Nova' ? 'nova' : 'ampliação'}; ${ref(p)})`).join('; ')}.` : null;
+    const res = (() => {
     if (mac.length) return { st: 'macro', ref: refs(mac), t: 'Nenhuma no município; na macro: ' + mac.map((p) => `${/^17\.15/.test(p.habilitacao) ? 'radioterapia nova' : 'UNACON nova'} em ${p.municipio} (${ref(p)})`).join('; ') + '.' + ampT };
     if (amp.length) return { st: 'amp', ref: refs(amp), t: 'Nenhuma no município nem serviço novo na macro.' + ampT };
     return { st: 'nao', t: 'Nenhuma solicitação de CACON/UNACON no município nem na macro' };
+    })();
+    res.outra = outT; res.outM = [...new Set(outra.map((p) => p.municipio))]; return res;
   };
   function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
   for (const o of SEL.lista) {
@@ -1542,7 +1548,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
       o.cap_falta = itens.filter((x) => !x[0]).map((x) => x[1]).concat(['sem dado: cirurgia oncológica, tomografia, anatomopatológico']);
       Object.assign(o, { leitos_sus: c.leitos_sus, leitos_cir_sus: c.leitos_cir_sus, uti: c.uti, maior_hosp: c.maior_hosp, maior_leitos: c.maior_leitos, cir_12m: null });
     } else { o.cap_pts = null; o.cap_falta = []; }
-    const sp = SAIPS_SEL(o); o.saips_st = o.hab ? 'hab' : sp.st; o.saips_ref = o.hab ? null : sp.ref || null; o.saips_txt = o.hab ? `Já tem ${o.hab} habilitada no município (cadastro 20/10/2026); avaliar ampliação` : sp.t;
+    const sp = SAIPS_SEL(o); o.saips_st = o.hab ? 'hab' : sp.st; o.saips_ref = o.hab ? null : sp.ref || null; o.saips_outra = sp.outra || null; o.saips_outra_mun = sp.outra ? sp.outM : []; if (o.saips_outra) o.saips_txt += ' ⚠ ' + o.saips_outra; o.saips_txt = o.hab ? `Já tem ${o.hab} habilitada no município (cadastro 20/10/2026); avaliar ampliação` : sp.t;
     const dp = (c, p) => /^hipo/i.test(c || '') && /^hipo/i.test(p || '');
     o.dupla_c = dp(o.cap, o.prod); o.dupla_r = dp(o.cap_r, o.prod_r);
     o.dupla = o.cap ? (o.dupla_c && o.dupla_r ? 'sim' : 'nao') : (o.cap_r && !/^hipo/i.test(o.cap_r) ? 'nao' : null);
@@ -1859,7 +1865,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
         { h: 'Nº', k: 'ordem_sel', t: 'n' }, { h: 'Grupo do estudo', k: 'grupo', t: 's', w: 34 }, { h: 'Município', k: 'n', t: 's', w: 24 }, { h: 'UF', k: 'uf', t: 's', w: 5 }, { h: 'IBGE', k: 'ibge', t: 's', w: 9 }, { h: 'Entre os 80', k: 'no84t', t: 's', w: 8 },
         { h: 'Macrorregião', k: 'macro', t: 's', w: 26 }, { h: 'Região de saúde', k: 'regiao', t: 's', w: 24 }, { h: 'População SUS-dependente', k: 'pop_sus', t: 'n' }, { h: 'Casos novos SUS/ano', k: 'casos', t: 'd' },
         { h: '1. Capacidade instalada (0–5; fora dos 80: 0–2, parcial)', k: 'cap_pts', t: 'n' }, { h: 'Itens que faltam', k: 'falta', t: 's', w: 40 }, { h: 'Hospitais', k: 'hospitais', t: 'n' }, { h: 'Leitos SUS', k: 'leitos_sus', t: 'n' }, { h: 'Leitos cirúrgicos SUS', k: 'leitos_cir_sus', t: 'n' }, { h: 'UTI adulto SUS', k: 'uti', t: 'n' }, { h: 'Cirurgias onc. 12m', k: 'cir_12m', t: 'n' }, { h: 'Maior hospital', k: 'maior_hosp', t: 's', w: 34 }, { h: 'Leitos SUS do maior hospital', k: 'maior_leitos', t: 'n' },
-        { h: '2. Habilitação (SAIPS/PT)', k: 'saips_txt', t: 's', w: 60 }, { h: 'Município de referência do novo serviço (pedido na macro)', k: (o) => o.saips_ref || '', t: 's', w: 24 }, { h: '3. Plano de Atenção Oncológica', k: 'plano', t: 's', w: 20 }, { h: 'Detalhe do Plano', k: 'plano_det', t: 's', w: 80 }, { h: 'Fonte do critério 3', k: 'fonte3', t: 's', w: 22 }, { h: 'Plano estadual (documento)', k: 'pe_t', t: 's', w: 24 }, { h: 'O que diz o plano estadual', k: 'pe_d', t: 's', w: 90 }, { h: '4. Dupla hipossuficiência (cirurgia e radio)', k: 'dupla_s', t: 's', w: 12 }, { h: 'Dupla hipo. cirurgia', k: 'dupla_c', t: 's', w: 10 }, { h: 'Dupla hipo. radio', k: 'dupla_rt', t: 's', w: 10 }, { h: 'Radioterapia SUS na macro, jul/25–jun/26 (tratamentos)', k: (o) => o.rt ? o.rt.t : null, t: 'n', w: 14 }, { h: 'Radioterapia: % dos casos novos da macro', k: (o) => o.rt ? o.rt.p : null, t: 'n', w: 12 }, { h: 'Serviços com radioterapia na macro', k: (o) => o.rt ? o.rt.e : null, t: 'n', w: 10 }, { h: 'Detalhe da suficiência', k: 'dupla_t', t: 's', w: 80 },
+        { h: '2. Habilitação (SAIPS/PT)', k: 'saips_txt', t: 's', w: 60 }, { h: 'Município de referência do novo serviço (pedido na macro)', k: (o) => o.saips_ref || '', t: 's', w: 24 }, { h: 'Habilitação em curso do estado em outra macro', k: (o) => o.saips_outra || '', t: 's', w: 60 }, { h: '3. Plano de Atenção Oncológica', k: 'plano', t: 's', w: 20 }, { h: 'Detalhe do Plano', k: 'plano_det', t: 's', w: 80 }, { h: 'Fonte do critério 3', k: 'fonte3', t: 's', w: 22 }, { h: 'Plano estadual (documento)', k: 'pe_t', t: 's', w: 24 }, { h: 'O que diz o plano estadual', k: 'pe_d', t: 's', w: 90 }, { h: '4. Dupla hipossuficiência (cirurgia e radio)', k: 'dupla_s', t: 's', w: 12 }, { h: 'Dupla hipo. cirurgia', k: 'dupla_c', t: 's', w: 10 }, { h: 'Dupla hipo. radio', k: 'dupla_rt', t: 's', w: 10 }, { h: 'Radioterapia SUS na macro, jul/25–jun/26 (tratamentos)', k: (o) => o.rt ? o.rt.t : null, t: 'n', w: 14 }, { h: 'Radioterapia: % dos casos novos da macro', k: (o) => o.rt ? o.rt.p : null, t: 'n', w: 12 }, { h: 'Serviços com radioterapia na macro', k: (o) => o.rt ? o.rt.e : null, t: 'n', w: 10 }, { h: 'Detalhe da suficiência', k: 'dupla_t', t: 's', w: 80 },
         { h: 'Km até CACON/UNACON (painel)', k: 'km', t: 'd' }, { h: 'Km no estudo', k: 'est_km', t: 'd' }, { h: 'Tempo no estudo', k: 'est_tempo', t: 's' }, { h: 'Rede na região (1/1.000)', k: 'reg_t', t: 's', w: 18 }, { h: 'Rede na macro (1/1.000)', k: 'mac_t', t: 's', w: 18 }] },
       { name: 'Casos por região de saúde', note: 'Casos novos de câncer SUS-dependentes por ano (estimativa INCA, planilha de radioterapia de 24/04) e CACON/UNACON (cadastro 20/10/2026). Parâmetro: Portaria SAES 1.399/2019, art. 8º, § 4º (1 hospital a cada 1.000 casos novos anuais).', rows: CASOS.reg.map((a) => ({ ...a, st: ST_TXT[a.st], m84n: a.m84.map((m) => m.municipio).join(', ') })), columns: [
         { h: 'Código', k: 'c', t: 's', w: 9 }, { h: 'Região de saúde', k: 'n', t: 's', w: 30 }, { h: 'UF', k: 'uf', t: 's', w: 5 }, { h: 'População SUS-dependente', k: 'pop', t: 'n' }, { h: 'Casos novos SUS/ano', k: 'casos', t: 'n' }, { h: 'Radioterapia (60%)', k: 'rt', t: 'n' },
@@ -2446,7 +2452,7 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
   const ROT = (m, key) => (MODOS[m].c.find((c) => c[0] === key) || [0, 0, key])[2];
   const detalhe = (o) => [
     `1. Capacidade: ${o.cap_pts ?? '–'}/5${o.cap_falta && o.cap_falta.length ? ' (falta: ' + o.cap_falta.join(', ') + ')' : ''}`,
-    `2. Habilitação: ${ROT('c2', o.saips_st)}${o.saips_ref ? ' (município de referência do novo serviço: ' + o.saips_ref + ')' : ''}`,
+    `2. Habilitação: ${ROT('c2', o.saips_st)}${o.saips_ref ? ' (município de referência do novo serviço: ' + o.saips_ref + ')' : ''}${o.saips_outra ? '\n   ⚠ ' + o.saips_outra : ''}`,
     `3. Plano: ${ROT('c3', k3(o))}${o.plano_fonte === 'plano' ? ' (pelo plano estadual; aguardando o estado)' : o.plano_fonte === 'gestor' ? ' (resposta do gestor)' : ''}`,
     `4. Dupla hipo.: cirurgia ${o.dupla_c ? 'sim' : 'não'}, radioterapia ${o.dupla_r ? 'sim' : 'não'}`];
 
@@ -2533,6 +2539,7 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
         const nomes = M.uf ? xs.join(', ') : grp ? [...new Set(xs.map((o) => o.saips_ref))].map((r) => xs.filter((o) => o.saips_ref === r).map((o) => o.n + (foco ? '' : ` (${o.uf})`)).join(', ') + ' → referência: ' + r).join('; ') : xs.map((o) => o.n + (foco ? '' : ` (${o.uf})`)).join(', ');
         return h('li', null, h('i', { style: 'background:' + cor }), h('b', null, M.uf ? (foco ? '' : xs.length + ' UF ') : xs.length + ' '), rot, nomes ? h('span', null, nomes) : null);
       })),
+      modo === 'c2' && L.some((o) => o.saips_outra) ? h('p', { class: 'sm-nota sl-alerta' }, `⚠ ${L.filter((o) => o.saips_outra).length} ${foco ? '' : 'dos 45 '}estão em estado que já tem habilitação em curso em outra macro: `, [...new Set(L.filter((o) => o.saips_outra).map((o) => o.uf))].map((u) => `${u} (${[...new Set(L.filter((o) => o.uf === u).flatMap((o) => o.saips_outra_mun || []))].join(', ')})`).join('; ') + '. Passe o mouse no ponto para ver o detalhe.') : null,
       h('p', { class: 'sm-nota' }, 'Clique numa UF para aproximar e num ponto para abrir a ficha. Passe o mouse sobre o ponto para ver os 4 critérios.')].filter(Boolean));
   }
   const ini = () => {
@@ -2556,7 +2563,7 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
       for (const o of L) linhas.push(h('tr', { tabindex: 0, onclick: () => abre(o), onkeydown: (e) => { if (e.key === 'Enter') abre(o); } },
         h('td', { class: 'muni' }, o.n), h('td', null, o.uf),
         h('td', null, h('span', { class: 'sq-chip' }, h('i', { style: 'background:' + COR('c1', MODOS.c1.k(o)) }), `${o.cap_pts ?? '–'}/5`), o.cap_falta && o.cap_falta.length ? h('div', { class: 'sl-sub' }, 'falta: ' + o.cap_falta.join(', ')) : null),
-        h('td', null, chip('c2', o.saips_st), o.saips_ref ? h('div', { class: 'sl-sub' }, 'referência: ' + o.saips_ref) : null),
+        h('td', null, chip('c2', o.saips_st), o.saips_ref ? h('div', { class: 'sl-sub' }, 'referência: ' + o.saips_ref) : null, o.saips_outra ? h('div', { class: 'sl-sub sl-alerta' }, '⚠ estado com pedido em outra macro: ' + o.saips_outra_mun.join(', ')) : null),
         h('td', null, chip('c3', k3(o), o.plano_fonte === 'plano'), h('div', { class: 'sl-sub' }, o.plano_fonte === 'plano' ? 'pelo plano estadual; aguardando o estado' : o.plano_fonte === 'gestor' ? 'resposta do gestor' : 'sem resposta e sem plano')),
         h('td', null, chip('c4', MODOS.c4.k(o)), h('div', { class: 'sl-sub' }, `cirurgia ${o.dupla_c ? 'sim' : 'não'} · radio ${o.dupla_r ? 'sim' : 'não'}`))));
     }
