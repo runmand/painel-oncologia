@@ -492,6 +492,25 @@ tr.cs-mil td { background: #FFF6E6; }
 .sl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 320px; white-space: normal; }
 .sl-txt { min-width: 230px; }
 .sl-pill.s-pe { border: 1px dashed currentColor; }
+#sl-mapa { margin: 6px 0 22px; }
+#sl-mapa .mp-box svg { height: 600px; }
+#sl-mapa .mp-side { max-height: 602px; overflow: auto; }
+.sm-uf { fill: #EEF2F3; stroke: #8FA6B3; stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+.sm-uf:hover { fill-opacity: .8; } .sm-uf.sel { stroke: #10293A; stroke-width: 1.6; }
+.sm-mun { stroke: #fff; stroke-width: 0.4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.sm-c { stroke: #fff; cursor: pointer; }
+.sm-leg { list-style: none; padding: 0; margin: 10px 0; } .sm-leg li { margin: 0 0 9px; font-size: 14px; }
+.sm-leg i, .sq-chip i, .sq-tot i, .sq-g i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.sm-leg span { display: block; color: var(--muted); font-size: 12.5px; margin: 2px 0 0 17px; }
+.sm-nota { color: var(--muted); font-size: 13px; }
+.sq-tot { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.sq-tot > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.sq-tot ul { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13.5px; } .sq-tot em { font-style: normal; font-weight: 700; }
+.sq-tab td, .sq-tab th { vertical-align: top; } .sq-tab tbody tr:not(.sq-g) { cursor: pointer; }
+.sq-g td { background: #F3F5F4; font-weight: 700; font-family: var(--display); }
+.sq-chip { white-space: nowrap; font-size: 13.5px; } .sq-chip.tr i { background: #fff; border: 2px dashed; width: 8px; height: 8px; }
+@media (max-width: 900px) { #sl-mapa .mp-grid { grid-template-columns: 1fr; } #sl-mapa .mp-box svg { height: 460px; } }
+
 .sl-pe { color: #44606F; font-style: italic; }
 .gs-h { font-family: var(--display); font-size: 20px; margin: 26px 0 10px; }
 .gs-ufs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
@@ -585,6 +604,11 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
         <p>Os 43 municípios selecionados para a próxima fase (dez/2026), todos entre os 80: 13 sem referência na macrorregião, 12 com referência na macro mas só fora da região de saúde e 18 com referência na região, em macro com dupla hipossuficiência em cirurgia oncológica. Avaliados nos quatro critérios pedidos: (1) capacidade instalada; (2) solicitação de habilitação no MS ou PT em publicação; (3) necessidade de ampliação no Plano de Atenção Oncológica; (4) macro com dupla hipossuficiência. O critério 3 vem do formulário “Fortalecimento da Rede de Prevenção e Controle do Câncer”, respondido pelos estados até 17/12/2026; onde o estado ainda não respondeu, vale provisoriamente o que diz o plano estadual de oncologia, até chegar a resposta do gestor.</p>
       </div>
       <div class="rc-kpis" id="sl-kpis"></div>
+      <h3 class="gs-h">Quadro-resumo: os 43 nos 4 critérios</h3>
+      <div id="sl-quadro"></div>
+      <h3 class="gs-h">Os 43 no mapa</h3>
+      <div id="sl-mapa"></div>
+      <h3 class="gs-h">Tabela completa</h3>
       <div class="tools">
         <select id="sl-grupo" aria-label="Grupo do estudo"><option value="">Todos os grupos do estudo</option></select>
         <input class="search" id="busca-sl" type="search" placeholder="Buscar município" aria-label="Buscar município selecionado">
@@ -2272,6 +2296,156 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
   document.addEventListener('casos:render', () => { const E = estado(); if (sel && !lista(E).some((y) => y.a.c === sel && y.ativo)) sel = null; enquadra(false); desenha(); });
   enquadra(true); desenha();
   new ResizeObserver(raios).observe(svg);
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const P = window.PainelOnco, G = GEO, PT = G.pts, T = SEL.lista;
+  const root = document.getElementById('sl-mapa'), quadro = document.getElementById('sl-quadro');
+  if (!root) return;
+  const NS = 'http://www.w3.org/2000/svg', nf = new Intl.NumberFormat('pt-BR');
+  const h = (tag, a, ...k) => { const e = document.createElement(tag); for (const [n, v] of Object.entries(a || {})) { if (n.startsWith('on')) e[n] = v; else e.setAttribute(n, v); } e.append(...k.flat().filter((x) => x !== null && x !== false && x !== undefined)); return e; };
+  const s = (tag, a) => { const e = document.createElementNS(NS, tag); for (const [n, v] of Object.entries(a || {})) e.setAttribute(n, v); return e; };
+  const MUN = new Map(G.mun.map((m) => [m.c, m]));
+  const RESP = new Set(GEST.respostas.map((r) => r.uf)), PLUF = new Map(PLANOS.map((p) => [p.uf, p]));
+
+  // ---------- categorias de cada critério ----------
+  const k3 = (o) => (o.plano_fonte === 'gestor' ? o.plano_st : o.plano_fonte === 'plano' ? o.pe_st : 'wait');
+  const kuf = (u) => { const p = PLUF.get(u); return RESP.has(u) ? 'resp' : !p || !p.doc ? 'sem' : /desatualizado/i.test(p.sit) ? 'pd' : 'pa'; };
+  const MODOS = {
+    g: { t: 'Grupo do estudo', k: (o) => o.g, c: [['A', '#C2412D', 'A. Sem referência na macro'], ['B', '#D49B2C', 'B. Referência só fora da região de saúde'], ['C', '#2F7FD1', 'C. Referência na região, macro com dupla hipossuficiência']] },
+    c1: { t: '1. Capacidade instalada', k: (o) => (o.cap_pts >= 5 ? '5' : o.cap_pts === 4 ? '4' : o.cap_pts === 3 ? '3' : '02'),
+      c: [['5', '#0B6E69', '5 de 5 itens'], ['4', '#4AA89E', '4 de 5 itens'], ['3', '#D49B2C', '3 de 5 itens'], ['02', '#C2412D', '0 a 2 itens']] },
+    c2: { t: '2. Solicitação de habilitação', k: (o) => o.saips_st,
+      c: [['sim', '#0B6E69', 'Pedido no próprio município'], ['hab', '#1F6FD0', 'Já habilitado'], ['macro', '#4AA89E', 'Serviço novo na macro'], ['amp', '#8E5BB5', 'Só ampliação de UNACON na macro'], ['nao', '#AEB9C0', 'Nenhum pedido no município nem na macro']] },
+    c3: { t: '3. Plano de Atenção Oncológica', k: k3, tracejado: (o) => o.plano_fonte === 'plano',
+      c: [['mun', '#0B6E69', 'Expansão no município'], ['reg', '#4AA89E', 'Expansão na região de saúde'], ['semdet', '#7FB8D8', 'Sim, sem detalhar onde'], ['macro', '#D49B2C', 'Só na macro'], ['def', '#E07A5F', 'Plano só aponta déficit'], ['nao', '#C2412D', 'Não prevê'], ['wait', '#AEB9C0', 'Sem resposta e sem plano (MG)']] },
+    c4: { t: '4. Dupla hipossuficiência na macro', k: (o) => (o.dupla === 'sim' ? (o.dupla_q && o.dupla_r ? 'tres' : 'cir') : 'nao'),
+      c: [['tres', '#7A1022', 'Cirurgia, quimio e radio'], ['cir', '#C2412D', 'Cirurgia (e só parte das outras)'], ['nao', '#AEB9C0', 'Não em cirurgia']] },
+    pl: { t: 'Planos estaduais', uf: true, k: (o) => kuf(o.uf),
+      c: [['resp', '#0B6E69', 'Respondeu o formulário'], ['pa', '#7FB8D8', 'Sem resposta; plano atualizado'], ['pd', '#E0B04A', 'Sem resposta; plano desatualizado'], ['sem', '#C2412D', 'Sem resposta e sem plano']] },
+  };
+  const COR = (m, key) => (MODOS[m].c.find((c) => c[0] === key) || [0, '#AEB9C0'])[1];
+  const ROT = (m, key) => (MODOS[m].c.find((c) => c[0] === key) || [0, 0, key])[2];
+  const detalhe = (o) => [
+    `1. Capacidade: ${o.cap_pts ?? '–'}/5${o.cap_falta && o.cap_falta.length ? ' (falta: ' + o.cap_falta.join(', ') + ')' : ''}`,
+    `2. Habilitação: ${ROT('c2', o.saips_st)}`,
+    `3. Plano: ${ROT('c3', k3(o))}${o.plano_fonte === 'plano' ? ' (pelo plano estadual; aguardando o estado)' : o.plano_fonte === 'gestor' ? ' (resposta do gestor)' : ''}`,
+    `4. Dupla hipo.: cirurgia ${o.dupla === 'sim' ? 'sim' : 'não'}, quimio ${o.dupla_q ? 'sim' : 'não'}, radio ${o.dupla_r ? 'sim' : 'não'}`];
+
+  // ---------- estrutura ----------
+  let modo = 'g', foco = null, view = { x: 0, y: 0, w: 980, h: 990 };
+  const FULL = { ...view };
+  const tip = h('div', { class: 'mp-tip' }); tip.hidden = true; document.body.append(tip);
+  const dica = (el, txt) => {
+    el.addEventListener('pointermove', (e) => { tip.textContent = txt(); tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + 'px'; tip.style.top = e.clientY + 14 + 'px'; });
+    el.addEventListener('pointerleave', () => { tip.hidden = true; });
+  };
+  const svg = s('svg', { role: 'img', 'aria-label': 'Mapa dos 43 municípios selecionados, coloridos pelo critério escolhido' });
+  const gU = s('g'), gM = s('g'), gC = s('g'); svg.append(gU, gM, gC);
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Colorir o mapa por' }, ...Object.entries(MODOS).map(([k, v]) =>
+    h('button', { type: 'button', 'data-m': k, 'aria-pressed': String(k === modo), onclick: () => { modo = k; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modo))); desenha(); } }, v.t)));
+  const side = h('aside', { class: 'mp-side' });
+  const zoom = h('div', { class: 'mp-zoom' },
+    h('button', { type: 'button', 'aria-label': 'Aproximar', onclick: () => escala(1 / 1.5) }, '+'),
+    h('button', { type: 'button', 'aria-label': 'Afastar', onclick: () => escala(1.5) }, '−'),
+    h('button', { type: 'button', onclick: () => { foco = null; view = { ...FULL }; aplica(); desenha(); } }, 'Ver os 43'));
+  root.append(h('div', { class: 'mp-tools' }, seg), h('div', { class: 'mp-grid' }, h('div', { class: 'mp-box' }, svg, zoom), side));
+
+  const px = () => { const r = svg.getBoundingClientRect(); return Math.max(view.w / (r.width || 800), view.h / (r.height || 600)); };
+  const raios = () => { const u = px(); gC.querySelectorAll('circle').forEach((c) => { c.setAttribute('r', 5.5 * u); c.setAttribute('stroke-width', 1.6 * u); if (c.dataset.dash) c.setAttribute('stroke-dasharray', `${2.2 * u} ${1.6 * u}`); }); };
+  const aplica = () => { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); raios(); };
+  function escala(f) { const w = Math.min(1200, Math.max(12, view.w * f)), k = w / view.w; view = { x: view.x + view.w * (1 - k) / 2, y: view.y + view.h * (1 - k) / 2, w, h: view.h * k }; aplica(); }
+  const caixa = (d) => { const n = d.match(/-?\d+(?:\.\d+)?/g).map(Number); let b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < n.length; i += 2) b = [Math.min(b[0], n[i]), Math.min(b[1], n[i + 1]), Math.max(b[2], n[i]), Math.max(b[3], n[i + 1])]; return b; };
+  function enquadra(uf) {
+    foco = uf;
+    const b = G.uf.filter((u) => u.c === uf).map((u) => caixa(u.d))[0];
+    if (!b) return;
+    const w = Math.max(b[2] - b[0], 30), ht = Math.max(b[3] - b[1], 30);
+    view = { x: (b[0] + b[2]) / 2 - w * 0.6, y: (b[1] + b[3]) / 2 - ht * 0.6, w: w * 1.2, h: ht * 1.2 }; aplica(); desenha();
+  }
+  // arrastar e rolar
+  let drag = null, moveu = false;
+  svg.addEventListener('wheel', (e) => {
+    const w = Math.min(1200, Math.max(12, view.w * Math.exp(Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode === 1 ? 16 : 1))) * 0.002)));
+    if (w === view.w) return; e.preventDefault(); tip.hidden = true;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()), k = w / view.w;
+    view = { x: p.x - (p.x - view.x) * k, y: p.y - (p.y - view.y) * k, w, h: view.h * k }; aplica();
+  }, { passive: false });
+  svg.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, v: { ...view }, u: px() }; moveu = false; });
+  window.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) moveu = true; if (moveu) { view.x = drag.v.x - dx * drag.u; view.y = drag.v.y - dy * drag.u; aplica(); } });
+  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('resize', raios);
+
+  const abre = (o) => { if (o.m) P.abrirFicha(o.ibge); };
+  function desenha() {
+    const M = MODOS[modo];
+    gU.replaceChildren(...G.uf.map((u) => {
+      const p = s('path', { d: u.d, class: 'sm-uf' + (foco === u.c ? ' sel' : ''), 'fill-rule': 'evenodd' });
+      if (M.uf) p.style.fill = COR('pl', kuf(u.c));
+      const pl = PLUF.get(u.c), n = T.filter((o) => o.uf === u.c).length;
+      dica(p, () => `${u.c}${n ? ` · ${n} dos 43` : ''}\nFormulário: ${RESP.has(u.c) ? 'respondeu' : 'ainda não respondeu'}\nPlano: ${pl && pl.doc ? pl.doc : 'nenhum documento recebido'}${pl ? `\nConsolidado SEI: ${pl.sit}` : ''}`);
+      p.addEventListener('click', () => { if (!moveu) enquadra(u.c); });
+      return p;
+    }));
+    gM.replaceChildren(...T.filter((o) => MUN.has(o.ibge)).map((o) => {
+      const p = s('path', { d: MUN.get(o.ibge).d, class: 'sm-mun' }); p.style.fill = M.uf ? '#10293A' : COR(modo, M.k(o));
+      return p;
+    }));
+    gC.replaceChildren(...T.filter((o) => PT[o.ibge]).map((o) => {
+      const key = M.k(o), c = s('circle', { cx: PT[o.ibge].x, cy: PT[o.ibge].y, class: 'sm-c' });
+      c.style.fill = M.uf ? '#10293A' : COR(modo, key);
+      if (M.tracejado && M.tracejado(o)) { c.dataset.dash = 1; c.style.fill = '#fff'; c.style.stroke = COR(modo, key); }
+      dica(c, () => [`${o.n} (${o.uf}) · grupo ${o.g}`, ...detalhe(o), o.m ? 'Clique para abrir a ficha' : ''].filter(Boolean).join('\n'));
+      c.addEventListener('click', (e) => { e.stopPropagation(); if (!moveu) abre(o); });
+      return c;
+    }));
+    raios(); lateral();
+  }
+  function lateral() {
+    const M = MODOS[modo], L = foco ? T.filter((o) => o.uf === foco) : T;
+    const cont = (key) => L.filter((o) => M.k(o) === key);
+    side.replaceChildren(...[
+      h('h3', null, foco ? `${foco}: ${L.length} dos 43` : 'Os 43 selecionados'),
+      h('p', null, M.uf ? 'Cor de cada UF: se respondeu o formulário e, se não, a situação do plano estadual. Os pontos são os 43.' : `Cor de cada município: ${M.t.toLowerCase()}.`),
+      M.tracejado ? h('p', { class: 'sm-nota' }, 'Ponto vazado e tracejado: o estado ainda não respondeu e o valor vem do plano estadual.') : null,
+      h('ul', { class: 'sm-leg' }, ...M.c.map(([key, cor, rot]) => {
+        const xs = M.uf ? (foco ? [] : PLANOS.filter((p) => kuf(p.uf) === key).map((p) => p.uf)) : cont(key);
+        const nomes = M.uf ? xs.join(', ') : xs.map((o) => o.n + (foco ? '' : ` (${o.uf})`)).join(', ');
+        return h('li', null, h('i', { style: 'background:' + cor }), h('b', null, M.uf ? (foco ? '' : xs.length + ' UF ') : xs.length + ' '), rot, nomes ? h('span', null, nomes) : null);
+      })),
+      h('p', { class: 'sm-nota' }, 'Clique numa UF para aproximar e num ponto para abrir a ficha. Passe o mouse sobre o ponto para ver os 4 critérios.')].filter(Boolean));
+  }
+  const ini = () => {
+    const xs = T.filter((o) => PT[o.ibge]).map((o) => PT[o.ibge]);
+    const b = [Math.min(...xs.map((p) => p.x)), Math.min(...xs.map((p) => p.y)), Math.max(...xs.map((p) => p.x)), Math.max(...xs.map((p) => p.y))];
+    const w = (b[2] - b[0]) * 1.25, ht = (b[3] - b[1]) * 1.15;
+    return { x: (b[0] + b[2]) / 2 - w / 2, y: (b[1] + b[3]) / 2 - ht / 2, w, h: ht };
+  };
+  Object.assign(FULL, ini()); view = { ...FULL }; aplica();
+  desenha();
+  new ResizeObserver(raios).observe(svg);
+
+  // ---------- quadro-resumo ----------
+  if (quadro) {
+    const chip = (m, key, extra) => h('span', { class: 'sq-chip' + (extra ? ' tr' : '') }, h('i', { style: (extra ? 'border-color:' : 'background:') + COR(m, key) }), ROT(m, key));
+    const cab = h('tr', null, ...['Município', 'UF', '1. Capacidade instalada', '2. Solicitação de habilitação', '3. Plano de Atenção Oncológica', '4. Dupla hipossuficiência na macro'].map((t) => h('th', null, t)));
+    const linhas = [];
+    for (const [g, , rot] of MODOS.g.c) {
+      const L = T.filter((o) => o.g === g);
+      linhas.push(h('tr', { class: 'sq-g' }, h('td', { colspan: 6 }, h('i', { style: 'background:' + COR('g', g) }), `${rot} (${L.length})`)));
+      for (const o of L) linhas.push(h('tr', { tabindex: 0, onclick: () => abre(o), onkeydown: (e) => { if (e.key === 'Enter') abre(o); } },
+        h('td', { class: 'muni' }, o.n), h('td', null, o.uf),
+        h('td', null, h('span', { class: 'sq-chip' }, h('i', { style: 'background:' + COR('c1', MODOS.c1.k(o)) }), `${o.cap_pts ?? '–'}/5`), o.cap_falta && o.cap_falta.length ? h('div', { class: 'sl-sub' }, 'falta: ' + o.cap_falta.join(', ')) : null),
+        h('td', null, chip('c2', o.saips_st)),
+        h('td', null, chip('c3', k3(o), o.plano_fonte === 'plano'), h('div', { class: 'sl-sub' }, o.plano_fonte === 'plano' ? 'pelo plano estadual; aguardando o estado' : o.plano_fonte === 'gestor' ? 'resposta do gestor' : 'sem resposta e sem plano')),
+        h('td', null, chip('c4', MODOS.c4.k(o)), h('div', { class: 'sl-sub' }, `quimio ${o.dupla_q ? 'sim' : 'não'} · radio ${o.dupla_r ? 'sim' : 'não'}`))));
+    }
+    const soma = (m) => MODOS[m].c.map(([key, cor, rot]) => [cor, rot, T.filter((o) => MODOS[m].k(o) === key).length]).filter((x) => x[2]);
+    const tot = h('div', { class: 'sq-tot' }, ...['c1', 'c2', 'c3', 'c4'].map((m) => h('div', null, h('b', null, MODOS[m].t), h('ul', null, ...soma(m).map(([cor, rot, n]) => h('li', null, h('i', { style: 'background:' + cor }), h('em', null, n), ' ' + rot))))));
+    quadro.replaceChildren(tot, h('div', { class: 'tbl-wrap' }, h('table', { class: 'sq-tab' }, h('thead', null, cab), h('tbody', null, ...linhas))));
+  }
 })();
 </script>
 </body>
