@@ -2642,16 +2642,26 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
     const ndist = (k) => (k > 100 ? 5 : k > 60 ? 4 : k > 30 ? 2 : 0);
     const nref = (o) => { const r = o.hreg || o.sreg, m = o.hmac || o.smac; return r ? [0, 'na região'] : m ? [3, 'só na macro'] : [5, 'nem na macro']; };
     const ndup = { ambas: [5, 'cirurgia e radioterapia'], cir: [3, 'só cirurgia'], rad: [3, 'só radioterapia'], nao: [0, 'nenhuma'] };
-    for (const o of F91) { o.m1 = o.cap5; o.m2 = ndist(o.rk); const r = nref(o); o.m3 = r[0]; o.t3 = r[1]; o.m4 = ndup[o.dupla][0]; o.t4 = ndup[o.dupla][1]; o.mt = o.m1 + o.m2 + o.m3 + o.m4; }
+    const RESP = Object.fromEntries(GEST.respostas.map((r) => [r.uf, r]));
+    const ngest = (o) => { const r = RESP[o.uf]; if (!r) return [0, 'estado sem resposta'];
+      if (!r.prev) return [0, 'estado não prevê'];
+      const C = r.citados || [];
+      if (C.some((c) => c.ibge === o.c && c.via === 'nome')) return [5, 'citado pelo nome'];
+      if (C.some((c) => c.ibge === o.c || c.reg === o.reg)) return [4, 'na região citada'];
+      if (!C.length) return [3, 'prevê, sem detalhar'];
+      if (C.some((c) => c.mac === o.mac)) return [2, 'só na macro'];
+      return [0, 'fora do previsto']; };
+    window.F91_NGEST = ngest;
+    for (const o of F91) { o.m1 = o.cap5; o.m2 = ndist(o.rk); const r = nref(o); o.m3 = r[0]; o.t3 = r[1]; o.m4 = ndup[o.dupla][0]; o.t4 = ndup[o.dupla][1]; const g = ngest(o); o.m5 = g[0]; o.t5 = g[1]; o.mt = o.m1 + o.m2 + o.m3 + o.m4 + o.m5; }
     const Q = F91.slice().sort((a, b) => b.mt - a.mt || b.rk - a.rk);
     Q.forEach((o, i) => { o.rank = i + 1; });
     const e91 = document.getElementById('f91-rank');
     if (e91) e91.replaceChildren(
-      h('p', { class: 'status rk-nota' }, 'Cada critério recebe uma nota de 0 a 5 e o total vai de 0 a 20. ', h('b', null, 'Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, 'Distância até a referência mais próxima'), ' (habilitados e os 45): mais de 100 km 5; 61 a 100 km 4; 31 a 60 km 2; até 30 km 0. ', h('b', null, 'Serviço de referência'), ' (habilitados e os 45): nem na macro 5; só na macro 3; na região de saúde 0. ', h('b', null, 'Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma 3; nenhuma 0. Empate: o mais distante primeiro. Em Parintins, Breves e Cametá o acesso é fluvial. É uma proposta de pontuação, para discussão.'),
-      tabela([['Posição', 'num'], ['Município'], ['UF'], ['Pop. 2026', 'num'], ['Capacidade', 'num'], ['Distância', 'num'], ['Referência', 'num'], ['Dupla hipo.', 'num'], ['Total (0–20)', 'num']],
+      h('p', { class: 'status rk-nota' }, 'Cada critério recebe uma nota de 0 a 5 e o total vai de 0 a 25. ', h('b', null, 'Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, 'Distância até a referência mais próxima'), ' (habilitados e os 45): mais de 100 km 5; 61 a 100 km 4; 31 a 60 km 2; até 30 km 0. ', h('b', null, 'Serviço de referência'), ' (habilitados e os 45): nem na macro 5; só na macro 3; na região de saúde 0. ', h('b', null, 'Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma 3; nenhuma 0. ', h('b', null, 'Interesse do gestor'), ' (formulário dos estados): município citado pelo nome 5; na região de saúde citada 4; estado prevê expansão sem detalhar onde 3; só na macro 2; estado não prevê, previsão em outra macro ou estado sem resposta 0. Empate: o mais distante primeiro. Em Parintins, Breves e Cametá o acesso é fluvial. É uma proposta de pontuação, para discussão.'),
+      tabela([['Posição', 'num'], ['Município'], ['UF'], ['Pop. 2026', 'num'], ['Capacidade', 'num'], ['Distância', 'num'], ['Referência', 'num'], ['Dupla hipo.', 'num'], ['Gestor', 'num'], ['Total (0–25)', 'num']],
         Q.map((o) => h('tr', null, h('td', { class: 'num' }, h('b', null, o.rank + 'º')), h('td', { class: 'muni' }, o.n), h('td', null, o.uf), h('td', { class: 'num' }, nf.format(o.pop)),
           h('td', { class: 'num' }, String(o.m1), h('div', { class: 'sl-sub' }, `${o.cap5} de 5 itens`)), h('td', { class: 'num' }, String(o.m2), h('div', { class: 'sl-sub' }, `${o.rk} km`)),
-          h('td', { class: 'num' }, String(o.m3), h('div', { class: 'sl-sub' }, o.t3)), h('td', { class: 'num' }, String(o.m4), h('div', { class: 'sl-sub' }, o.t4)), h('td', { class: 'num rk-t' }, String(o.mt))))));
+          h('td', { class: 'num' }, String(o.m3), h('div', { class: 'sl-sub' }, o.t3)), h('td', { class: 'num' }, String(o.m4), h('div', { class: 'sl-sub' }, o.t4)), h('td', { class: 'num' }, String(o.m5), h('div', { class: 'sl-sub' }, o.t5)), h('td', { class: 'num rk-t' }, String(o.mt))))));
   }
 
   // ---------- 91 sem serviço de referência na região de saúde ----------
@@ -2668,8 +2678,9 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
         const reg = c45 ? o.hreg || o.sreg : o.hreg, mac = c45 ? o.hmac || o.smac : o.hmac;
         const km = c45 ? o.rk : o.hk, mn = c45 ? o.rm : o.hm, dest = c45 ? o.rd : o.hd;
         const ref = reg ? 'reg' : mac ? 'mac' : 'nem';
-        const x = { o, ref, km, mn, dest, p1: o.cap5, p2: ndist(km), p3: NR[ref][0], t3: NR[ref][1], p4: ND[o.dupla][0], t4: ND[o.dupla][1] };
-        x.pt = x.p1 + x.p2 + x.p3 + x.p4; return x;
+        const g = window.F91_NGEST(o);
+        const x = { o, ref, km, mn, dest, p1: o.cap5, p2: ndist(km), p3: NR[ref][0], t3: NR[ref][1], p4: ND[o.dupla][0], t4: ND[o.dupla][1], p5: g[0], t5: g[1] };
+        x.pt = x.p1 + x.p2 + x.p3 + x.p4 + x.p5; return x;
       });
       const desenha = (manter) => {
         const c45 = chk.checked, A = calc(c45);
@@ -2679,14 +2690,14 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
         sel.value = v;
         const L = (v === 'semreg' ? semReg : v === 'semmac' ? semMac : A).slice().sort((a, b) => b.pt - a.pt || b.km - a.km);
         res.replaceChildren(h('b', null, 'Região de saúde: '), `${A.length - semReg.length} têm serviço de referência e ${semReg.length} não têm. `, h('b', null, 'Macrorregião: '), `${A.length - semMac.length} têm e ${semMac.length} não têm. `, c45 ? 'Contando os CACON/UNACON habilitados e os 45 escolhidos.' : 'Contando só os CACON/UNACON habilitados (cadastro 20/10/2026).');
-        box.replaceChildren(tabela([['Posição', 'num'], ['Município'], ['UF'], ['Pop. 2026', 'num'], ['Capacidade', 'num'], ['Distância', 'num'], ['Referência', 'num'], ['Dupla hipo.', 'num'], ['Total (0–20)', 'num']],
+        box.replaceChildren(tabela([['Posição', 'num'], ['Município'], ['UF'], ['Pop. 2026', 'num'], ['Capacidade', 'num'], ['Distância', 'num'], ['Referência', 'num'], ['Dupla hipo.', 'num'], ['Gestor', 'num'], ['Total (0–25)', 'num']],
           L.map((x, i) => h('tr', null, h('td', { class: 'num' }, h('b', null, i + 1 + 'º')), h('td', { class: 'muni' }, x.o.n, x.o.obs ? h('div', { class: 'sl-sub' }, x.o.obs) : null), h('td', null, x.o.uf), h('td', { class: 'num' }, nf.format(x.o.pop)),
             h('td', { class: 'num' }, String(x.p1), h('div', { class: 'sl-sub' }, `${x.o.cap5} de 5 itens`)), h('td', { class: 'num', title: x.mn != null ? x.mn + ' min de carro' : '' }, String(x.p2), h('div', { class: 'sl-sub' }, `${x.km} km de ${x.dest}`)),
-            h('td', { class: 'num' }, String(x.p3), h('div', { class: 'sl-sub' }, x.t3)), h('td', { class: 'num' }, String(x.p4), h('div', { class: 'sl-sub' }, x.t4)), h('td', { class: 'num rk-t' }, String(x.pt))))));
+            h('td', { class: 'num' }, String(x.p3), h('div', { class: 'sl-sub' }, x.t3)), h('td', { class: 'num' }, String(x.p4), h('div', { class: 'sl-sub' }, x.t4)), h('td', { class: 'num' }, String(x.p5), h('div', { class: 'sl-sub' }, x.t5)), h('td', { class: 'num rk-t' }, String(x.pt))))));
       };
       sel.onchange = () => desenha(true); chk.onchange = () => desenha(false);
       eR.replaceChildren(
-        h('p', { class: 'status rk-nota' }, 'Dos 91, só os que não têm serviço de referência na região de saúde (o padrão); dá para ver só os que não têm nem na macro, ou os 91. Mesma pontuação do ranking dos 91, de 0 a 5 por critério e total de 0 a 20. ', h('b', null, 'Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, 'Distância até a referência mais próxima'), ' (de carro): mais de 100 km 5; 61 a 100 km 4; 31 a 60 km 2; até 30 km 0. ', h('b', null, 'Serviço de referência:'), ' nem na macro 5; só na macro 3; na região de saúde 0. ', h('b', null, 'Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma 3; nenhuma 0. Empate: o mais distante primeiro. Por padrão a referência é só o CACON/UNACON habilitado, como no filtro da tabela; marque a caixa para contar também os 45 escolhidos. É uma proposta de pontuação, para discussão.'),
+        h('p', { class: 'status rk-nota' }, 'Dos 91, só os que não têm serviço de referência na região de saúde (o padrão); dá para ver só os que não têm nem na macro, ou os 91. Mesma pontuação do ranking dos 91, de 0 a 5 por critério e total de 0 a 25. ', h('b', null, 'Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, 'Distância até a referência mais próxima'), ' (de carro): mais de 100 km 5; 61 a 100 km 4; 31 a 60 km 2; até 30 km 0. ', h('b', null, 'Serviço de referência:'), ' nem na macro 5; só na macro 3; na região de saúde 0. ', h('b', null, 'Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma 3; nenhuma 0. ', h('b', null, 'Interesse do gestor'), ' (formulário dos estados): citado pelo nome 5; na região citada 4; prevê sem detalhar 3; só na macro 2; não prevê, outra macro ou sem resposta 0. Empate: o mais distante primeiro. Por padrão a referência é só o CACON/UNACON habilitado, como no filtro da tabela; marque a caixa para contar também os 45 escolhidos. É uma proposta de pontuação, para discussão.'),
         h('div', { class: 'rk-filtro' }, sel, ' ', h('label', { class: 'rk-chk' }, chk, ' Contar também os 45 escolhidos como serviço de referência')), res, box);
       desenha(false);
     }
