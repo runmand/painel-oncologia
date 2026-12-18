@@ -491,6 +491,7 @@ tr.cs-mil td { background: #FFF6E6; }
 #tab-sl .sl-pill.s-sim { background: #DDF0EC; color: #0A5753; }
 .sl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 320px; white-space: normal; }
 .sl-txt { min-width: 230px; }
+.rc-det { margin-top: 6px; } .rc-det > summary { cursor: pointer; display: inline-block; padding: 9px 16px; border: 1px solid var(--line, #d9dde3); border-radius: 18px; background: #fff; font-weight: 600; font-size: 14px; margin-bottom: 14px; list-style: none; } .rc-det > summary::-webkit-details-marker { display: none; } .rc-det > summary::before { content: "▸ "; } .rc-det[open] > summary::before { content: "▾ "; } .rc-det > summary:hover { background: #EEF3F8; }
 .sec-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; } .sec-nav a { font-size: 13.5px; padding: 5px 12px; border: 1px solid var(--line, #d9dde3); border-radius: 16px; text-decoration: none; color: inherit; background: #fff; } .sec-nav a:hover { background: #EEF3F8; } .sec-p { display: flex; align-items: center; gap: 10px; margin-top: 34px; scroll-margin-top: 165px; } .sec-p > span { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #234E74; color: #fff; font-size: 14px; flex: none; } .sec-lead { margin: -4px 0 12px; color: var(--muted, #5a6270); font-size: 14px; }
 .rk-chk { font-size: 13px; color: var(--muted, #555); margin-left: 10px; } .rk-filtro { margin: 0 0 10px; } .rk-filtro select { font: inherit; padding: 4px 6px; }
 .rk-wrap { max-height: 520px; margin-bottom: 18px; } .rk-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; } .rk-tab th, .rk-tab td { padding: 6px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .rk-tab th { position: sticky; top: 0; background: var(--card); } .rk-tab .num { text-align: right; font-variant-numeric: tabular-nums; } .rk-tab td.rk-t { font-weight: 700; font-size: 15px; color: var(--ink); background: #F3F7F8; } .rk-nota { margin: 0 0 10px; line-height: 1.5; }
@@ -568,7 +569,7 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
 <div class="bar">
   <div class="wrap">
     <nav aria-label="Seções">
-      <a href="#mapa">Mapa</a><a href="#panorama">Panorama</a><a href="#selecionados">Selecionados</a><a href="#faixa100">Faixa 100–149 mil</a><a href="#gestores">Gestores</a><a href="#recortes">Recortes</a><a href="#casos">Casos novos</a><a href="#ranking">Distância</a><a href="#lista">Municípios</a><a href="#cnes">CNES</a><a href="#habilitados">Rede habilitada</a><a href="#propostas">Propostas em andamento</a><a href="#fontes">Fontes</a>
+      <a href="#mapa">Mapa</a><a href="#panorama">Panorama</a><a href="#recortes">Recortes</a><a href="#selecionados">Selecionados</a><a href="#faixa100">Faixa 100–149 mil</a><a href="#gestores">Gestores</a><a href="#casos">Casos novos</a><a href="#ranking">Distância</a><a href="#lista">Municípios</a><a href="#cnes">CNES</a><a href="#habilitados">Rede habilitada</a><a href="#propostas">Propostas em andamento</a><a href="#fontes">Fontes</a>
     </nav>
     <select class="sel" style="width:84px" id="f-uf" aria-label="Filtrar por UF"><option value="">UF</option></select>
     <select class="sel" style="width:128px" id="f-reg" aria-label="Filtrar por região"><option value="">Região</option><option>Centro-Oeste</option><option>Nordeste</option><option>Norte</option><option>Sudeste</option><option>Sul</option></select>
@@ -606,6 +607,28 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
         <div id="bars"></div>
         <div class="legend-ref"><span><i class="sw" style="background:var(--p1)"></i>Subgrupo 04.16 (Cirurgia em oncologia)</span><span><i class="sw" style="background:#9FCFC8"></i>Outras cirurgias com diagnóstico de câncer</span></div>
       </div>
+    </div>
+  </section>
+
+  <section id="recortes">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Os municípios em recortes</h2>
+        <p>Quantos municípios caem em cada faixa de população, de distância de carro até o CACON/UNACON mais próximo, de produção de cirurgia oncológica e de leitos. As médias de distância e tempo são de trajeto por estrada (OSRM), de sede a sede. Clique numa linha ou numa célula para ver os municípios.</p>
+      </div>
+      <details class="rc-det" id="rc-det">
+        <summary>Ver os recortes: faixas de população, distância, cirurgia oncológica e leitos (clique para abrir)</summary>
+      <div class="rc-kpis" id="rc-kpis"></div>
+      <div class="rc-grid" id="rc-grid"></div>
+      <div class="rc-card rc-mx">
+        <h3>Cruzamento: distância × outro recorte</h3>
+        <p>Linhas: faixas de distância até o CACON/UNACON mais próximo. Colunas: o recorte escolhido. Em cada célula, o número de municípios e a distância média.</p>
+        <div class="seg" role="group" aria-label="Recorte das colunas" id="seg-mx">
+          <button type="button" data-v="pop" aria-pressed="true">Habitantes</button><button type="button" data-v="cir" aria-pressed="false">Cirurgia oncológica</button><button type="button" data-v="leito" aria-pressed="false">Leitos SUS por mil hab.</button><button type="button" data-v="cob" aria-pressed="false">Macrorregião</button>
+        </div>
+        <div id="rc-mx"></div>
+      </div>
+      </details>
     </div>
   </section>
 
@@ -670,24 +693,6 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
     </div>
   </section>
 
-  <section id="recortes">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Os municípios em recortes</h2>
-        <p>Quantos municípios caem em cada faixa de população, de distância de carro até o CACON/UNACON mais próximo, de produção de cirurgia oncológica e de leitos. As médias de distância e tempo são de trajeto por estrada (OSRM), de sede a sede. Clique numa linha ou numa célula para ver os municípios.</p>
-      </div>
-      <div class="rc-kpis" id="rc-kpis"></div>
-      <div class="rc-grid" id="rc-grid"></div>
-      <div class="rc-card rc-mx">
-        <h3>Cruzamento: distância × outro recorte</h3>
-        <p>Linhas: faixas de distância até o CACON/UNACON mais próximo. Colunas: o recorte escolhido. Em cada célula, o número de municípios e a distância média.</p>
-        <div class="seg" role="group" aria-label="Recorte das colunas" id="seg-mx">
-          <button type="button" data-v="pop" aria-pressed="true">Habitantes</button><button type="button" data-v="cir" aria-pressed="false">Cirurgia oncológica</button><button type="button" data-v="leito" aria-pressed="false">Leitos SUS por mil hab.</button><button type="button" data-v="cob" aria-pressed="false">Macrorregião</button>
-        </div>
-        <div id="rc-mx"></div>
-      </div>
-    </div>
-  </section>
 
   <section id="casos">
     <div class="wrap">
@@ -2708,6 +2713,9 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
     }
   }
 })();
+</script>
+<script>
+(function () { const d = document.getElementById('rc-det'); if (!d) return; const abre = () => { if (location.hash === '#recortes') d.open = true; }; window.addEventListener('hashchange', abre); abre(); })();
 </script>
 </body>
 </html>
