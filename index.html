@@ -491,6 +491,7 @@ tr.cs-mil td { background: #FFF6E6; }
 #tab-sl .sl-pill.s-sim { background: #DDF0EC; color: #0A5753; }
 .sl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 320px; white-space: normal; }
 .sl-txt { min-width: 230px; }
+.sec-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; } .sec-nav a { font-size: 13.5px; padding: 5px 12px; border: 1px solid var(--line, #d9dde3); border-radius: 16px; text-decoration: none; color: inherit; background: #fff; } .sec-nav a:hover { background: #EEF3F8; } .sec-p { display: flex; align-items: center; gap: 10px; margin-top: 34px; scroll-margin-top: 165px; } .sec-p > span { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #234E74; color: #fff; font-size: 14px; flex: none; } .sec-lead { margin: -4px 0 12px; color: var(--muted, #5a6270); font-size: 14px; }
 .rk-chk { font-size: 13px; color: var(--muted, #555); margin-left: 10px; } .rk-filtro { margin: 0 0 10px; } .rk-filtro select { font: inherit; padding: 4px 6px; }
 .rk-wrap { max-height: 520px; margin-bottom: 18px; } .rk-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; } .rk-tab th, .rk-tab td { padding: 6px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .rk-tab th { position: sticky; top: 0; background: var(--card); } .rk-tab .num { text-align: right; font-variant-numeric: tabular-nums; } .rk-tab td.rk-t { font-weight: 700; font-size: 15px; color: var(--ink); background: #F3F7F8; } .rk-nota { margin: 0 0 10px; line-height: 1.5; }
 .tab-serv { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 10px; } .tab-serv th, .tab-serv td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; } .tab-serv th { color: var(--muted); font-weight: 600; } .tab-serv td.num { text-align: right; font-variant-numeric: tabular-nums; } .tab-serv tr.na-reg td { background: #EAF5F3; } .tab-serv tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
@@ -615,13 +616,16 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
         <p>Os 45 municípios selecionados para a próxima fase (dez/2026), todos entre os 80: 13 sem referência na macrorregião, 12 com referência na macro mas só fora da região de saúde, 20 com referência na região de saúde (18 em macro com dupla hipossuficiência em cirurgia oncológica e 2 priorizados pela equipe: Pindamonhangaba e São Vicente, SP). Avaliados nos quatro critérios pedidos: (1) capacidade instalada; (2) solicitação de habilitação no MS ou PT em publicação; (3) necessidade de ampliação no Plano de Atenção Oncológica; (4) macro com dupla hipossuficiência. O critério 3 vem do formulário “Fortalecimento da Rede de Prevenção e Controle do Câncer”, respondido pelos estados até 17/12/2026; onde o estado ainda não respondeu, vale provisoriamente o que diz o plano estadual de oncologia, até chegar a resposta do gestor.</p>
       </div>
       <div class="rc-kpis" id="sl-kpis"></div>
-      <h3 class="gs-h">Quadro-resumo: os 45 nos 4 critérios</h3>
+      <nav class="sec-nav" aria-label="Partes da seção"><a href="#sl-p1">1. Resumo nos 4 critérios</a><a href="#sl-p2">2. Ranking de priorização</a><a href="#sl-p3">3. Mapa</a><a href="#sl-p4">4. Tabela completa</a></nav>
+      <h3 class="gs-h sec-p" id="sl-p1"><span>1</span> Quadro-resumo: os 45 nos 4 critérios</h3>
+      <p class="sec-lead">Como cada município se sai em capacidade instalada, pedido de habilitação, plano estadual e dupla hipossuficiência.</p>
       <div id="sl-quadro"></div>
-      <h3 class="gs-h">Ranking de priorização dos 45 (proposta)</h3>
+      <h3 class="gs-h sec-p" id="sl-p2"><span>2</span> Ranking de priorização dos 45 (proposta)</h3>
+      <p class="sec-lead">Os mesmos 4 critérios viram nota de 0 a 5 e são somados.</p>
       <div id="sl-rank"></div>
-      <h3 class="gs-h">Os 45 no mapa</h3>
+      <h3 class="gs-h sec-p" id="sl-p3"><span>3</span> Os 45 no mapa</h3>
       <div id="sl-mapa"></div>
-      <h3 class="gs-h">Tabela completa</h3>
+      <h3 class="gs-h sec-p" id="sl-p4"><span>4</span> Tabela completa dos 45</h3>
       <div class="tools">
         <select id="sl-grupo" aria-label="Grupo do estudo"><option value="">Todos os grupos do estudo</option></select>
         <input class="search" id="busca-sl" type="search" placeholder="Buscar município" aria-label="Buscar município selecionado">
@@ -640,12 +644,13 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
       </div>
       <div class="rc-kpis" id="f91-kpis"></div>
       <div class="f91-alerta" id="f91-alerta" role="note"></div>
+      <nav class="sec-nav" aria-label="Partes da seção"><a href="#f91-p1">1. Mapa</a><a href="#f91-p2">2. Ranking de priorização</a><a href="#f91-p3">3. Tabela completa</a></nav>
+      <h3 class="gs-h sec-p" id="f91-p1"><span>1</span> Os 91 no mapa</h3>
       <div id="f91-mapa"></div>
-      <h3 class="gs-h">Ranking de priorização dos 91 (proposta)</h3>
-      <div id="f91-rank"></div>
-      <h3 class="gs-h">Ranking de priorização dos que não têm serviço de referência na região de saúde (proposta)</h3>
+      <h3 class="gs-h sec-p" id="f91-p2"><span>2</span> Ranking de priorização (proposta)</h3>
+      <p class="sec-lead">Mostra primeiro os que não têm serviço de referência na região de saúde. No seletor dá para ver só os que não têm nem na macro, ou os 91.</p>
       <div id="r56-rank"></div>
-      <h3 class="gs-h">Tabela dos 91 (da referência mais distante para a mais próxima)</h3>
+      <h3 class="gs-h sec-p" id="f91-p3"><span>3</span> Tabela completa dos 91 (da referência mais distante para a mais próxima)</h3>
       <div class="tbl-wrap" id="f91-tab"></div>
       <p class="status sl-nota">População: IBGE/RIPSA 2026, a mesma base usada para os 45. Habilitados: cadastro geral de CACON/UNACON de 20/10/2026 (nenhum dos 91 é habilitado, desabilitado ou serviço isolado de radioterapia). Os 45: municípios selecionados para a próxima fase (dez/2026), contados como referência futura. Serviço de referência na região de saúde e na macro: CACON/UNACON habilitado com sede em município da mesma região de saúde ou macrorregião (cadastro de 20/10/2026); a caixa “contar também os 45” trata os 45 escolhidos como se já tivessem serviço. Distância e tempo: rota de carro calculada pelo OSRM entre as sedes municipais; Parintins e Breves só têm acesso fluvial, e Cametá depende em parte de travessia, então nesses três a distância de estrada não representa o acesso real. Leitos: CNES out/2026; “hospital com mais de 100 leitos SUS” não conta leitos psiquiátricos e de crônicos. Tomografia e anatomopatológico: produção SUS no SIA (tomografia, grupo 02.06; anatomopatológico, subgrupo 02.03.02) dos estabelecimentos do município, de nov/2025 a out/2026; conta o item quem teve alguma produção no período (nos 80 o critério foi o serviço cadastrado no CNES). Cirurgia oncológica: AIH do SIH (procedimentos cirúrgicos do grupo 04 com CID de câncer) nos estabelecimentos do município, nov/2025 a out/2026, mesma regra dos 80 (alguma cirurgia nos últimos 12 meses). Capacidade instalada de 0 a 5, como nos 80: hospital >100 leitos SUS, UTI adulto SUS, cirurgia oncológica, tomografia e anatomopatológico. Dupla hipossuficiência: mesmo método do script do Thiago, por macrorregião, com casos novos da Rejane. Capacidade: soma das metas dos habilitados (cirurgia: 600 por CACON/UNACON, 80 por 17.14, 52 por 17.11; radioterapia: 600 por acelerador ou cobalto) contra 600 por mil casos novos. Produção: cirurgia oncológica dos habilitados contra 650 por mil casos; radioterapia dos habilitados em 2025 contra 600 por mil casos. É “dupla” quando capacidade e produção ficam abaixo do esperado. Nas macros que já tinham a classificação do Thiago (35 dos 91) vale a dele; nas outras o cálculo foi refeito aqui, com o cadastro de habilitados de 20/10/2026 e a produção de cirurgia dos últimos 12 meses no lugar de 2025 (refeito para as macros dos 45, o cálculo bate com a classificação do Thiago em 28 de 30). Macro sem nenhum CACON/UNACON conta como dupla nas duas. Quimioterapia não entra.</p>
     </div>
@@ -2697,7 +2702,7 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
       };
       sel.onchange = () => desenha(true); chk.onchange = () => desenha(false);
       eR.replaceChildren(
-        h('p', { class: 'status rk-nota' }, 'Dos 91, só os que não têm serviço de referência na região de saúde (o padrão); dá para ver só os que não têm nem na macro, ou os 91. Mesma pontuação do ranking dos 91, de 0 a 5 por critério e total de 0 a 25. ', h('b', null, 'Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, 'Distância até a referência mais próxima'), ' (de carro): mais de 100 km 5; 61 a 100 km 4; 31 a 60 km 2; até 30 km 0. ', h('b', null, 'Serviço de referência:'), ' nem na macro 5; só na macro 3; na região de saúde 0. ', h('b', null, 'Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma 3; nenhuma 0. ', h('b', null, 'Interesse do gestor'), ' (formulário dos estados): citado pelo nome 5; na região citada 4; prevê sem detalhar 3; só na macro 2; não prevê, outra macro ou sem resposta 0. Empate: o mais distante primeiro. Por padrão a referência é só o CACON/UNACON habilitado, como no filtro da tabela; marque a caixa para contar também os 45 escolhidos. É uma proposta de pontuação, para discussão.'),
+        h('p', { class: 'status rk-nota' }, 'Cada critério recebe uma nota de 0 a 5 e o total vai de 0 a 25. ', h('b', null, 'Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, 'Distância até a referência mais próxima'), ' (de carro): mais de 100 km 5; 61 a 100 km 4; 31 a 60 km 2; até 30 km 0. ', h('b', null, 'Serviço de referência:'), ' nem na macro 5; só na macro 3; na região de saúde 0. ', h('b', null, 'Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma 3; nenhuma 0. ', h('b', null, 'Interesse do gestor'), ' (formulário dos estados): citado pelo nome 5; na região citada 4; prevê sem detalhar 3; só na macro 2; não prevê, outra macro ou sem resposta 0. Empate: o mais distante primeiro. Por padrão a referência é só o CACON/UNACON habilitado, como no filtro da tabela; marque a caixa para contar também os 45 escolhidos. Em Parintins, Breves e Cametá o acesso é fluvial. É uma proposta de pontuação, para discussão.'),
         h('div', { class: 'rk-filtro' }, sel, ' ', h('label', { class: 'rk-chk' }, chk, ' Contar também os 45 escolhidos como serviço de referência')), res, box);
       desenha(false);
     }
