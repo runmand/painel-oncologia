@@ -491,6 +491,7 @@ tr.cs-mil td { background: #FFF6E6; }
 #tab-sl .sl-pill.s-sim { background: #DDF0EC; color: #0A5753; }
 .sl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 320px; white-space: normal; }
 .sl-txt { min-width: 230px; }
+.rk-wrap { max-height: 520px; margin-bottom: 18px; } .rk-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; } .rk-tab th, .rk-tab td { padding: 6px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .rk-tab th { position: sticky; top: 0; background: var(--card); } .rk-tab .num { text-align: right; font-variant-numeric: tabular-nums; } .rk-tab td.rk-t { font-weight: 700; font-size: 15px; color: var(--ink); background: #F3F7F8; } .rk-nota { margin: 0 0 10px; line-height: 1.5; }
 .tab-serv { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 10px; } .tab-serv th, .tab-serv td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; } .tab-serv th { color: var(--muted); font-weight: 600; } .tab-serv td.num { text-align: right; font-variant-numeric: tabular-nums; } .tab-serv tr.na-reg td { background: #EAF5F3; } .tab-serv tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
 .sq-out { border-collapse: collapse; margin: 4px 0 2px; font-size: 12px; } .sq-out th, .sq-out td { border: 1px solid var(--line); padding: 2px 6px; text-align: left; } .sq-out th { background: #FFF4DE; color: #7A4A00; font-weight: 600; } .sq-out td.num { text-align: right; white-space: nowrap; }
 .sl-alerta { color: #8A4B00 !important; font-weight: 600; }
@@ -615,6 +616,8 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
       <div class="rc-kpis" id="sl-kpis"></div>
       <h3 class="gs-h">Quadro-resumo: os 45 nos 4 critérios</h3>
       <div id="sl-quadro"></div>
+      <h3 class="gs-h">Ranking de priorização dos 45 (proposta)</h3>
+      <div id="sl-rank"></div>
       <h3 class="gs-h">Os 45 no mapa</h3>
       <div id="sl-mapa"></div>
       <h3 class="gs-h">Tabela completa</h3>
@@ -637,6 +640,8 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
       <div class="rc-kpis" id="f91-kpis"></div>
       <div class="f91-alerta" id="f91-alerta" role="note"></div>
       <div id="f91-mapa"></div>
+      <h3 class="gs-h">Ranking de priorização dos 91 (proposta)</h3>
+      <div id="f91-rank"></div>
       <h3 class="gs-h">Tabela dos 91 (da referência mais distante para a mais próxima)</h3>
       <div class="tbl-wrap" id="f91-tab"></div>
       <p class="status sl-nota">População: IBGE/RIPSA 2026, a mesma base usada para os 45. Habilitados: cadastro geral de CACON/UNACON de 20/10/2026 (nenhum dos 91 é habilitado, desabilitado ou serviço isolado de radioterapia). Os 45: municípios selecionados para a próxima fase (dez/2026), contados como referência futura. Serviço de referência na região de saúde e na macro: CACON/UNACON habilitado com sede em município da mesma região de saúde ou macrorregião (cadastro de 20/10/2026); a caixa “contar também os 45” trata os 45 escolhidos como se já tivessem serviço. Distância e tempo: rota de carro calculada pelo OSRM entre as sedes municipais; Parintins e Breves só têm acesso fluvial, e Cametá depende em parte de travessia, então nesses três a distância de estrada não representa o acesso real. Leitos: CNES out/2026; “hospital com mais de 100 leitos SUS” não conta leitos psiquiátricos e de crônicos. Tomografia e anatomopatológico: produção SUS no SIA (tomografia, grupo 02.06; anatomopatológico, subgrupo 02.03.02) dos estabelecimentos do município, de nov/2025 a out/2026; conta o item quem teve alguma produção no período (nos 80 o critério foi o serviço cadastrado no CNES). Cirurgia oncológica: AIH do SIH (procedimentos cirúrgicos do grupo 04 com CID de câncer) nos estabelecimentos do município, nov/2025 a out/2026, mesma regra dos 80 (alguma cirurgia nos últimos 12 meses). Capacidade instalada de 0 a 5, como nos 80: hospital >100 leitos SUS, UTI adulto SUS, cirurgia oncológica, tomografia e anatomopatológico. Dupla hipossuficiência: mesmo método do script do Thiago, por macrorregião, com casos novos da Rejane. Capacidade: soma das metas dos habilitados (cirurgia: 600 por CACON/UNACON, 80 por 17.14, 52 por 17.11; radioterapia: 600 por acelerador ou cobalto) contra 600 por mil casos novos. Produção: cirurgia oncológica dos habilitados contra 650 por mil casos; radioterapia dos habilitados em 2025 contra 600 por mil casos. É “dupla” quando capacidade e produção ficam abaixo do esperado. Nas macros que já tinham a classificação do Thiago (35 dos 91) vale a dele; nas outras o cálculo foi refeito aqui, com o cadastro de habilitados de 20/10/2026 e a produção de cirurgia dos últimos 12 meses no lugar de 2025 (refeito para as macros dos 45, o cálculo bate com a classificação do Thiago em 28 de 30). Macro sem nenhum CACON/UNACON conta como dupla nas duas. Quimioterapia não entra.</p>
@@ -1878,7 +1883,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
         { h: 'Maior hospital em leitos SUS', k: 'maior_hosp', t: 's', w: 40 }, { h: 'Leitos SUS dele', k: 'maior_hosp_leitos_sus', t: 'n' }, { h: 'Outras habilitações', k: 'outras_habilitacoes', t: 's', w: 40 },
         { h: 'Histórico de desabilitação', k: 'historico_desabilitacao', t: 's', w: 40 }, { h: 'Proposta SAIPS na macrorregião', k: 'proposta_saips', t: 's', w: 50 }] },
       { name: 'Selecionados próxima fase', note: '45 municípios selecionados para a próxima fase (13 sem referência na macro, 12 com referência só fora da região, 20 com referência na região de saúde: 18 em macro com dupla hipossuficiência em cirurgia e 2 priorizados pela equipe). Critérios: 1) capacidade instalada (CNES out/2026); 2) SAIPS (planilha de 17/12/2026); 3) Plano de Atenção Oncológica: formulário dos estados (respostas até 17/12/2026); 4) dupla hipossuficiência na macro em cirurgia e em radioterapia (quimioterapia não entra: segundo a área técnica, não há hipossuficiência em quimio em nenhuma macro).', rows: SEL.lista.map((o) => ({ ...o, no84t: o.m ? 'Sim' : 'Não', falta: o.cap_falta.join(', '), plano: plano3(o), plano_det: o.plano_fonte === 'plano' ? 'Aguardando o formulário do estado; valor tirado do plano estadual.' : o.plano_txt, fonte3: { gestor: 'Formulário do gestor', plano: 'Plano estadual', nenhum: 'Nenhuma (sem resposta e sem plano)' }[o.plano_fonte], pe_t: PE_TXT[o.pe_st], pe_d: o.pe_txt, dupla_t: o.dupla_txt, dupla_s: o.dupla === 'sim' ? 'Sim' : 'Não', dupla_c: o.dupla_c ? 'Sim' : 'Não', dupla_rt: o.dupla_r ? 'Sim' : 'Não', mac_t: o.cs_mac ? ST_TXT[o.cs_mac.st] : null, reg_t: o.cs_reg ? ST_TXT[o.cs_reg.st] : null })), columns: [
-        { h: 'Nº', k: 'ordem_sel', t: 'n' }, { h: 'Grupo do estudo', k: 'grupo', t: 's', w: 34 }, { h: 'Município', k: 'n', t: 's', w: 24 }, { h: 'UF', k: 'uf', t: 's', w: 5 }, { h: 'IBGE', k: 'ibge', t: 's', w: 9 }, { h: 'Entre os 80', k: 'no84t', t: 's', w: 8 },
+        { h: 'Nº', k: 'ordem_sel', t: 'n' }, { h: 'Posição no ranking', k: 'rank', t: 'n' }, { h: 'Nota total (0–20)', k: 'nt', t: 'n' }, { h: 'Nota 1 capacidade', k: 'n1', t: 'n' }, { h: 'Nota 2 habilitação', k: 'n2', t: 'n' }, { h: 'Nota 3 plano', k: 'n3', t: 'n' }, { h: 'Nota 4 dupla hipo.', k: 'n4', t: 'n' }, { h: 'Grupo do estudo', k: 'grupo', t: 's', w: 34 }, { h: 'Município', k: 'n', t: 's', w: 24 }, { h: 'UF', k: 'uf', t: 's', w: 5 }, { h: 'IBGE', k: 'ibge', t: 's', w: 9 }, { h: 'Entre os 80', k: 'no84t', t: 's', w: 8 },
         { h: 'Macrorregião', k: 'macro', t: 's', w: 26 }, { h: 'Região de saúde', k: 'regiao', t: 's', w: 24 }, { h: 'População SUS-dependente', k: 'pop_sus', t: 'n' }, { h: 'Casos novos SUS/ano', k: 'casos', t: 'd' },
         { h: '1. Capacidade instalada (0–5; fora dos 80: 0–2, parcial)', k: 'cap_pts', t: 'n' }, { h: 'Itens que faltam', k: 'falta', t: 's', w: 40 }, { h: 'Hospitais', k: 'hospitais', t: 'n' }, { h: 'Leitos SUS', k: 'leitos_sus', t: 'n' }, { h: 'Leitos cirúrgicos SUS', k: 'leitos_cir_sus', t: 'n' }, { h: 'UTI adulto SUS', k: 'uti', t: 'n' }, { h: 'Cirurgias onc. 12m', k: 'cir_12m', t: 'n' }, { h: 'Maior hospital', k: 'maior_hosp', t: 's', w: 34 }, { h: 'Leitos SUS do maior hospital', k: 'maior_leitos', t: 'n' },
         { h: '2. Habilitação (SAIPS/PT)', k: 'saips_txt', t: 's', w: 60 }, { h: 'Município de referência do novo serviço (pedido na macro)', k: (o) => o.saips_ref || '', t: 's', w: 24 }, { h: 'Habilitação em curso do estado em outra macro', k: (o) => o.saips_outra || '', t: 's', w: 60 }, { h: '3. Plano de Atenção Oncológica', k: 'plano', t: 's', w: 20 }, { h: 'Detalhe do Plano', k: 'plano_det', t: 's', w: 80 }, { h: 'Fonte do critério 3', k: 'fonte3', t: 's', w: 22 }, { h: 'Plano estadual (documento)', k: 'pe_t', t: 's', w: 24 }, { h: 'O que diz o plano estadual', k: 'pe_d', t: 's', w: 90 }, { h: '4. Dupla hipossuficiência (cirurgia e radio)', k: 'dupla_s', t: 's', w: 12 }, { h: 'Dupla hipo. cirurgia', k: 'dupla_c', t: 's', w: 10 }, { h: 'Dupla hipo. radio', k: 'dupla_rt', t: 's', w: 10 }, { h: 'Radioterapia SUS na macro, jul/25–jun/26 (tratamentos)', k: (o) => o.rt ? o.rt.t : null, t: 'n', w: 14 }, { h: 'Radioterapia: % dos casos novos da macro', k: (o) => o.rt ? o.rt.p : null, t: 'n', w: 12 }, { h: 'Serviços com radioterapia na macro', k: (o) => o.rt ? o.rt.e : null, t: 'n', w: 10 }, { h: 'Detalhe da suficiência', k: 'dupla_t', t: 's', w: 80 },
@@ -2596,6 +2601,55 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
     if (i) box.append(', ');
     p.arq.forEach((f, j) => { const a = document.createElement('a'); a.href = 'planos/' + f; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.arq.length > 1 ? `${p.uf} (${j + 1})` : p.uf; if (j) box.append(' '); box.append(a); });
   });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const nf = new Intl.NumberFormat('pt-BR');
+  const h = (tag, a, ...k) => { const e = document.createElement(tag); for (const [n, v] of Object.entries(a || {})) { if (n.startsWith('on')) e[n] = v; else e.setAttribute(n, v); } e.append(...k.flat().filter((x) => x !== null && x !== false && x !== undefined)); return e; };
+  const tabela = (cols, linhas) => h('div', { class: 'tbl-wrap rk-wrap' }, h('table', { class: 'rk-tab' }, h('thead', null, h('tr', null, ...cols.map((c) => h('th', { class: c[1] || '' }, c[0])))), h('tbody', null, ...linhas)));
+  const nota = (v) => h('td', { class: 'num rk-n rk-' + v }, String(v));
+  // ---------- 45 ----------
+  const N2 = { sim: 5, nao: 3, amp: 2, macro: 1, hab: 0 };
+  const T2 = { sim: 'pedido no município', nao: 'nenhum pedido na macro', amp: 'só ampliação na macro', macro: 'serviço novo na macro', hab: 'já habilitado' };
+  const N3 = { mun: 5, reg: 4, semdet: 3, macro: 2, def: 1, nao: 0, wait: 0 };
+  const T3 = { mun: 'no município', reg: 'na região', semdet: 'sim, sem detalhar', macro: 'só na macro', def: 'só déficit', nao: 'não prevê', wait: 'sem resposta' };
+  const k3 = (o) => (o.plano_fonte === 'gestor' ? o.plano_st : o.plano_fonte === 'plano' ? o.pe_st : 'wait');
+  const k4 = (o) => (!o.cap ? 'semc' : o.dupla_c && o.dupla_r ? 'tres' : o.dupla_c || o.dupla_r ? 'um' : 'nao');
+  const N4 = { tres: 5, um: 3, nao: 0, semc: 0 };
+  const T4 = { tres: 'cirurgia e radioterapia', um: o => (o.dupla_c ? 'só cirurgia' : 'só radioterapia'), nao: 'nenhuma', semc: 'cirurgia sem classificação' };
+  const T = SEL.lista;
+  for (const o of T) {
+    o.n1 = o.cap_pts ?? 0; o.n2 = N2[o.saips_st] ?? 0; o.n3 = N3[k3(o)] ?? 0; const c4 = k4(o); o.n4 = N4[c4];
+    o.nt = o.n1 + o.n2 + o.n3 + o.n4; o.t2 = T2[o.saips_st] || ''; o.t3 = T3[k3(o)] || ''; o.t4 = typeof T4[c4] === 'function' ? T4[c4](o) : T4[c4];
+  }
+  const R = T.slice().sort((a, b) => b.nt - a.nt || (b.casos || 0) - (a.casos || 0));
+  R.forEach((o, i) => { o.rank = i + 1; });
+  const el45 = document.getElementById('sl-rank');
+  if (el45) el45.replaceChildren(
+    h('p', { class: 'status rk-nota' }, 'Cada critério recebe uma nota de 0 a 5 e o total vai de 0 a 20. ', h('b', null, '1. Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, '2. Solicitação de habilitação:'), ' pedido no próprio município 5; nenhum pedido no município nem na macro 3; só ampliação de UNACON na macro 2; serviço novo já pedido na macro 1. ', h('b', null, '3. Plano de Atenção Oncológica:'), ' expansão no município 5; na região de saúde 4; sim, sem detalhar 3; só na macro 2; não prevê 0. ', h('b', null, '4. Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma das duas 3; nenhuma ou sem classificação 0. Empate: mais casos novos estimados primeiro. É uma proposta de pontuação, para discussão.'),
+    tabela([['Posição', 'num'], ['Município'], ['UF'], ['Grupo'], ['1. Capacidade', 'num'], ['2. Habilitação', 'num'], ['3. Plano', 'num'], ['4. Dupla hipo.', 'num'], ['Total (0–20)', 'num'], ['Casos novos/ano', 'num']],
+      R.map((o) => h('tr', null, h('td', { class: 'num' }, h('b', null, o.rank + 'º')), h('td', { class: 'muni' }, o.n), h('td', null, o.uf), h('td', null, o.g),
+        h('td', { class: 'num rk-c', title: `${o.cap_pts ?? 0} de 5 itens` }, nota(o.n1).firstChild), h('td', { class: 'num', title: o.t2 }, String(o.n2), h('div', { class: 'sl-sub' }, o.t2)),
+        h('td', { class: 'num', title: o.t3 }, String(o.n3), h('div', { class: 'sl-sub' }, o.t3)), h('td', { class: 'num', title: o.t4 }, String(o.n4), h('div', { class: 'sl-sub' }, o.t4)),
+        h('td', { class: 'num rk-t' }, String(o.nt)), h('td', { class: 'num' }, o.casos != null ? nf.format(Math.round(o.casos)) : '–')))));
+  // ---------- 91 ----------
+  if (typeof F91 !== 'undefined') {
+    const ndist = (k) => (k > 100 ? 5 : k > 60 ? 4 : k > 30 ? 2 : 0);
+    const nref = (o) => { const r = o.hreg || o.sreg, m = o.hmac || o.smac; return r ? [0, 'na região'] : m ? [3, 'só na macro'] : [5, 'nem na macro']; };
+    const ndup = { ambas: [5, 'cirurgia e radioterapia'], cir: [3, 'só cirurgia'], rad: [3, 'só radioterapia'], nao: [0, 'nenhuma'] };
+    for (const o of F91) { o.m1 = o.cap5; o.m2 = ndist(o.rk); const r = nref(o); o.m3 = r[0]; o.t3 = r[1]; o.m4 = ndup[o.dupla][0]; o.t4 = ndup[o.dupla][1]; o.mt = o.m1 + o.m2 + o.m3 + o.m4; }
+    const Q = F91.slice().sort((a, b) => b.mt - a.mt || b.rk - a.rk);
+    Q.forEach((o, i) => { o.rank = i + 1; });
+    const e91 = document.getElementById('f91-rank');
+    if (e91) e91.replaceChildren(
+      h('p', { class: 'status rk-nota' }, 'Cada critério recebe uma nota de 0 a 5 e o total vai de 0 a 20. ', h('b', null, 'Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, 'Distância até a referência mais próxima'), ' (habilitados e os 45): mais de 100 km 5; 61 a 100 km 4; 31 a 60 km 2; até 30 km 0. ', h('b', null, 'Serviço de referência'), ' (habilitados e os 45): nem na macro 5; só na macro 3; na região de saúde 0. ', h('b', null, 'Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma 3; nenhuma 0. Empate: o mais distante primeiro. Em Parintins, Breves e Cametá o acesso é fluvial. É uma proposta de pontuação, para discussão.'),
+      tabela([['Posição', 'num'], ['Município'], ['UF'], ['Pop. 2026', 'num'], ['Capacidade', 'num'], ['Distância', 'num'], ['Referência', 'num'], ['Dupla hipo.', 'num'], ['Total (0–20)', 'num']],
+        Q.map((o) => h('tr', null, h('td', { class: 'num' }, h('b', null, o.rank + 'º')), h('td', { class: 'muni' }, o.n), h('td', null, o.uf), h('td', { class: 'num' }, nf.format(o.pop)),
+          h('td', { class: 'num' }, String(o.m1), h('div', { class: 'sl-sub' }, `${o.cap5} de 5 itens`)), h('td', { class: 'num' }, String(o.m2), h('div', { class: 'sl-sub' }, `${o.rk} km`)),
+          h('td', { class: 'num' }, String(o.m3), h('div', { class: 'sl-sub' }, o.t3)), h('td', { class: 'num' }, String(o.m4), h('div', { class: 'sl-sub' }, o.t4)), h('td', { class: 'num rk-t' }, String(o.mt))))));
+  }
 })();
 </script>
 </body>
