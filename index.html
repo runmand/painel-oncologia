@@ -2657,11 +2657,12 @@ GEO.mun = JSON.parse(window.__P.GEOMUN.join(''));
     o.n1 = o.cap_pts ?? 0; o.n2 = N2[o.saips_st] ?? 0; o.n3 = N3[k3(o)] ?? 0; const c4 = k4(o); o.n4 = N4[c4];
     o.nt = o.n1 + o.n2 + o.n3 + o.n4; o.t2 = T2[o.saips_st] || ''; o.t3 = T3[k3(o)] || ''; o.t4 = typeof T4[c4] === 'function' ? T4[c4](o) : T4[c4];
   }
-  const R = T.slice().sort((a, b) => b.nt - a.nt || (b.casos || 0) - (a.casos || 0));
+  const GO = { A: 0, B: 1, C: 2 };
+  const R = T.slice().sort((a, b) => b.nt - a.nt || (GO[a.g] ?? 9) - (GO[b.g] ?? 9) || (b.casos || 0) - (a.casos || 0));
   R.forEach((o, i) => { o.rank = i + 1; });
   const el45 = document.getElementById('sl-rank');
   if (el45) el45.replaceChildren(
-    h('p', { class: 'status rk-nota' }, 'Cada critério recebe uma nota de 0 a 5 e o total vai de 0 a 20. ', h('b', null, '1. Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, '2. Solicitação de habilitação:'), ' pedido no próprio município 5; nenhum pedido no município nem na macro 3; só ampliação de UNACON na macro 2; serviço novo já pedido na macro 1. ', h('b', null, '3. Plano de Atenção Oncológica:'), ' expansão no município 5; na região de saúde 4; sim, sem detalhar 3; só na macro 2; não prevê 0. ', h('b', null, '4. Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma das duas 3; nenhuma ou sem classificação 0. Empate: mais casos novos estimados primeiro. É uma proposta de pontuação, para discussão.'),
+    h('p', { class: 'status rk-nota' }, 'Cada critério recebe uma nota de 0 a 5 e o total vai de 0 a 20. ', h('b', null, '1. Capacidade instalada:'), ' número de itens (0 a 5). ', h('b', null, '2. Solicitação de habilitação:'), ' pedido no próprio município 5; nenhum pedido no município nem na macro 3; só ampliação de UNACON na macro 2; serviço novo já pedido na macro 1. ', h('b', null, '3. Plano de Atenção Oncológica:'), ' expansão no município 5; na região de saúde 4; sim, sem detalhar 3; só na macro 2; não prevê 0. ', h('b', null, '4. Dupla hipossuficiência na macro:'), ' cirurgia e radioterapia 5; só uma das duas 3; nenhuma ou sem classificação 0. Empate: primeiro sem referência na macro (grupo A), depois com referência só fora da região de saúde (B), depois com referência na região de saúde (C); persistindo o empate, mais casos novos estimados. É uma proposta de pontuação, para discussão.'),
     tabela([['Posição', 'num'], ['Município'], ['UF'], ['Grupo'], ['1. Capacidade', 'num'], ['2. Habilitação', 'num'], ['3. Plano', 'num'], ['4. Dupla hipo.', 'num'], ['Total (0–20)', 'num'], ['Casos novos/ano', 'num']],
       R.map((o) => h('tr', null, h('td', { class: 'num' }, h('b', null, o.rank + 'º')), h('td', { class: 'muni' }, o.n), h('td', null, o.uf), h('td', null, o.g),
         h('td', { class: 'num rk-c', title: `${o.cap_pts ?? 0} de 5 itens` }, nota(o.n1).firstChild), h('td', { class: 'num', title: o.t2 }, String(o.n2), h('div', { class: 'sl-sub' }, o.t2)),
