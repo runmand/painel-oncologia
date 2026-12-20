@@ -1122,7 +1122,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
   const cobDe = (m) => COBS.find((c) => c.id === m.cobertura);
 
   // ---------- estado e filtros ----------
-  const S = { pg: 'mun', uf: '', reg: '', cob: '', op: '', pop: '', dist: '', mx: 'pop', rsort: 'km', rdir: 1, q: '', qc: '', qh: '', segc: 'onc', hl: 'o416', sort: 'populacao', dir: -1, csort: 'cir_12m', cdir: -1, hsort: 'cir_12m', hdir: -1, climit: 300, sel: null };
+  const S = { pg: 'mun', uf: '', reg: '', cob: '', op: '', pop: '', dist: '', mx: 'pop', rsort: 'km', rdir: 1, q: '', qc: '', qh: '', segc: 'onc', hl: 'cir', sort: 'populacao', dir: -1, csort: 'cir_12m', cdir: -1, hsort: 'cir_12m', hdir: -1, climit: 300, sel: null };
   const fUf = $('#f-uf'), fReg = $('#f-reg'), fCob = $('#f-cob'), fOp = $('#f-op'), fPop = $('#f-pop'), fDist = $('#f-dist');
   FX_POP.forEach((x) => fPop.append(el('option', { value: x.id }, x.nome)));
   FX_DIST.forEach((x) => fDist.append(el('option', { value: x.id }, x.nome)));
@@ -1216,6 +1216,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
   // ---------- panorama ----------
   const maxPop = Math.max(...M.map((m) => m.populacao));
   const rad = (pop) => 6 + 20 * Math.sqrt(pop / maxPop);
+  const minPopP = Math.min(...M.map((m) => m.populacao));
   function renderHlBar(f) {
     const bar = $('#hl-bar');
     bar.replaceChildren(el('span', {}, 'Destacar quem:'), ...OPS.map((o) => el('button', { class: 'hl', type: 'button', 'aria-pressed': String(S.hl === o.id), onclick: () => { S.hl = S.hl === o.id ? '' : o.id; renderPanorama(); } },
@@ -1227,7 +1228,7 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
     const op = OPS.find((o) => o.id === S.hl);
     const chip = (m) => {
       const lit = !op || m.ops.includes(op.id);
-      const d = 2 * Math.min(rad(m.populacao), 11);
+      const d = Math.round(7 + 17 * Math.sqrt((m.populacao - minPopP) / (maxPop - minPopP)));
       return el('button', { class: 'chip' + (lit ? ' on' : '') + (S.sel === m.ibge ? ' is-sel' : ''), type: 'button', onclick: () => abrirFicha(m.ibge), onmousemove: (e) => tipMun(e, m), onmouseleave: hideTip },
         el('span', { class: 'dot ' + (lit ? 'on' : 'off'), style: `width:${d}px;height:${d}px;pointer-events:none` }), m.municipio);
     };
@@ -1265,9 +1266,10 @@ const CASOS = {"reg":[{"c":"11002","n":"CAFE","uf":"RO","casos":243,"pop":170179
     $('#pan-leg').replaceChildren(...[
       el('strong', {}, 'Legenda'),
       op ? [el('span', {}, el('i', { class: 'lg-dot on' }), `Verde: o município ${LEG[op.id] || op.nome.toLowerCase()} (${f.filter((m) => m.ops.includes(op.id)).length} de ${f.length}).`),
-        el('span', {}, el('i', { class: 'lg-dot off' }), 'Cinza: não tem.')]
+        el('span', {}, el('i', { class: 'lg-dot off' }), 'Cinza: não tem.'),
+        op.id === 'o416' ? el('span', {}, `O subgrupo 04.16 é só uma parte das cirurgias oncológicas: ${f.filter((m) => m.ops.includes('cir') && !m.ops.includes('o416')).length} municípios fazem cirurgia com diagnóstico de câncer fora do 04.16 e ficam em cinza aqui. Para ver todos, use “Cirurgia oncológica”.`) : '']
         : el('span', {}, el('i', { class: 'lg-dot on' }), 'Nenhum destaque ligado: todos os municípios aparecem em verde.'),
-      el('span', {}, el('i', { class: 'lg-dot on', style: 'width:8px;height:8px' }), el('i', { class: 'lg-dot on', style: 'width:18px;height:18px;margin-left:-2px' }), 'Tamanho da bolinha: população.'),
+      el('span', {}, el('i', { class: 'lg-dot on', style: 'width:7px;height:7px' }), el('i', { class: 'lg-dot on', style: 'width:24px;height:24px;margin-left:-2px' }), `Tamanho da bolinha: população (de ${nf.format(minPopP)} a ${nf.format(maxPop)} habitantes).`),
       el('small', {}, op ? `Destaque ligado: “${op.curto}”. Troque em “Destacar quem” ou clique nele de novo para desligar.` : 'Escolha um item em “Destacar quem” para pintar os municípios que o têm.')].flat());
     renderBars(f);
   }
