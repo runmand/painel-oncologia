@@ -491,6 +491,7 @@ tr.cs-mil td { background: #FFF6E6; }
 #tab-sl .sl-pill.s-sim { background: #DDF0EC; color: #0A5753; }
 .sl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 320px; white-space: normal; }
 .sl-txt { min-width: 230px; }
+.sl-det-b { max-width: 78ch; color: var(--muted); font-size: 15px; margin: 0 0 18px; } .sl-det-b p { margin: 0 0 8px; } .sl-det-b ul { margin: 0 0 12px; padding-left: 20px; } .sl-det-b b { color: var(--ink); }
 .rc-det { margin-top: 6px; } .rc-det > summary { cursor: pointer; display: inline-block; padding: 9px 16px; border: 1px solid var(--line, #d9dde3); border-radius: 18px; background: #fff; font-weight: 600; font-size: 14px; margin-bottom: 14px; list-style: none; } .rc-det > summary::-webkit-details-marker { display: none; } .rc-det > summary::before { content: "▸ "; } .rc-det[open] > summary::before { content: "▾ "; } .rc-det > summary:hover { background: #EEF3F8; }
 .s6-ufs { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 16px; } .s6-uf { background: #fff; border: 1px solid var(--line, #d9dde3); border-radius: 14px; padding: 14px 16px; } .s6-uf h4 { margin: 0 0 8px; font-size: 18px; } .s6-mac { border-top: 1px solid #eef0f3; padding: 10px 0; } .s6-mh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; } .s6-cands { display: grid; gap: 6px; margin-top: 8px; } .s6-c { border: 1px solid #eef0f3; border-radius: 10px; padding: 6px 10px; font-size: 13.5px; } .s6-c.sug { border-color: #4AA89E; background: #EEF8F6; } .s6-tag { margin-left: 8px; font-size: 11.5px; padding: 1px 7px; border-radius: 8px; background: #E3EEF8; color: #234E74; } .s6-nota { margin-top: 8px; }
 .s6-prod { font-size: 12.5px; color: #4a5560; background: #F6F8FA; border-radius: 8px; padding: 6px 9px; margin-top: 6px; } .s6-dist { margin-top: 6px; } .s6-novo { color: #7A3E0B; background: #FBE7D3; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
@@ -638,8 +639,29 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
     <div class="wrap">
       <div class="sec-head">
         <h2>Municípios selecionados para a próxima fase</h2>
-        <p>Dos 80 municípios, 37 foram priorizados para a próxima fase (dez/2026): 9 dos 13 sem referência na macrorregião, 9 dos 12 com referência na macro só fora da região de saúde, os 3 com referência na região de saúde fora de região metropolitana e 16 dos 52 com referência na região de saúde dentro de região metropolitana. O ranking dos 37 está na parte 1; na parte 2, os 80 são avaliados juntos com os mesmos critérios, para rever a escolha. As partes 3 a 6 mostram o grupo anterior, de 45 municípios: os 45 municípios selecionados (dez/2026), todos entre os 80: 13 sem referência na macrorregião, 12 com referência na macro mas só fora da região de saúde, 20 com referência na região de saúde (18 em macro com dupla hipossuficiência em cirurgia oncológica e 2 priorizados pela equipe: Pindamonhangaba e São Vicente, SP). Avaliados nos quatro critérios pedidos: (1) capacidade instalada; (2) solicitação de habilitação no MS ou PT em publicação; (3) necessidade de ampliação no Plano de Atenção Oncológica; (4) macro com dupla hipossuficiência. O critério 3 vem do formulário “Fortalecimento da Rede de Prevenção e Controle do Câncer”, respondido pelos estados até 17/12/2026; onde o estado ainda não respondeu, vale provisoriamente o que diz o plano estadual de oncologia, até chegar a resposta do gestor.</p>
+        <p>Dos 80 municípios, <b>37 foram priorizados</b> para a próxima fase (dez/2026), avaliados em 4 critérios: capacidade instalada, pedido de habilitação, plano estadual e dupla hipossuficiência.</p>
       </div>
+      <details class="rc-det sl-det">
+        <summary>Como os municípios foram escolhidos</summary>
+        <div class="sl-det-b">
+          <p><b>Os 37 priorizados (parte 1):</b></p>
+          <ul>
+            <li>9 dos 13 sem referência na macrorregião;</li>
+            <li>9 dos 12 com referência na macro só fora da região de saúde;</li>
+            <li>os 3 com referência na região de saúde fora de região metropolitana;</li>
+            <li>16 dos 52 com referência na região de saúde dentro de região metropolitana.</li>
+          </ul>
+          <p>Na parte 2, os 80 são avaliados juntos com os mesmos critérios, para rever a escolha.</p>
+          <p><b>O grupo anterior, de 45 municípios (partes 3 a 6)</b>, todos entre os 80:</p>
+          <ul>
+            <li>13 sem referência na macrorregião;</li>
+            <li>12 com referência na macro mas só fora da região de saúde;</li>
+            <li>20 com referência na região de saúde: 18 em macro com dupla hipossuficiência em cirurgia oncológica e 2 priorizados pela equipe (Pindamonhangaba e São Vicente, SP).</li>
+          </ul>
+          <p><b>Os quatro critérios pedidos:</b> (1) capacidade instalada; (2) solicitação de habilitação no MS ou PT em publicação; (3) necessidade de ampliação no Plano de Atenção Oncológica; (4) macro com dupla hipossuficiência.</p>
+          <p>O critério 3 vem do formulário “Fortalecimento da Rede de Prevenção e Controle do Câncer”, respondido pelos estados até 17/12/2026; onde o estado ainda não respondeu, vale provisoriamente o que diz o plano estadual de oncologia, até chegar a resposta do gestor.</p>
+        </div>
+      </details>
       <div class="rc-kpis" id="sl-kpis"></div>
       <nav class="sec-nav" aria-label="Partes da seção"><a href="#sl-p0">1. Ranking dos 37 priorizados</a><a href="#sl-p80">2. Os 80 no mesmo ranking</a><a href="#sl-p1">3. Resumo nos 4 critérios (45)</a><a href="#sl-p2">4. Ranking dos 45</a><a href="#sl-p3">5. Mapa</a><a href="#sl-p4">6. Tabela completa</a></nav>
       <h3 class="gs-h sec-p" id="sl-p0"><span>1</span> Ranking de priorização dos 37 priorizados (proposta)</h3>
