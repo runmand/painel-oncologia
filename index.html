@@ -638,22 +638,25 @@ window.__P = { DATA: [], GEO: [], GEOMUN: [] };
     <div class="wrap">
       <div class="sec-head">
         <h2>Municípios selecionados para a próxima fase</h2>
-        <p>Dos 80 municípios, 37 foram priorizados para a próxima fase (dez/2026): 9 dos 13 sem referência na macrorregião, 9 dos 12 com referência na macro só fora da região de saúde, os 3 com referência na região de saúde fora de região metropolitana e 16 dos 52 com referência na região de saúde dentro de região metropolitana. O ranking dos 37 está na parte 1. As partes seguintes mostram o grupo anterior, de 45 municípios: os 45 municípios selecionados (dez/2026), todos entre os 80: 13 sem referência na macrorregião, 12 com referência na macro mas só fora da região de saúde, 20 com referência na região de saúde (18 em macro com dupla hipossuficiência em cirurgia oncológica e 2 priorizados pela equipe: Pindamonhangaba e São Vicente, SP). Avaliados nos quatro critérios pedidos: (1) capacidade instalada; (2) solicitação de habilitação no MS ou PT em publicação; (3) necessidade de ampliação no Plano de Atenção Oncológica; (4) macro com dupla hipossuficiência. O critério 3 vem do formulário “Fortalecimento da Rede de Prevenção e Controle do Câncer”, respondido pelos estados até 17/12/2026; onde o estado ainda não respondeu, vale provisoriamente o que diz o plano estadual de oncologia, até chegar a resposta do gestor.</p>
+        <p>Dos 80 municípios, 37 foram priorizados para a próxima fase (dez/2026): 9 dos 13 sem referência na macrorregião, 9 dos 12 com referência na macro só fora da região de saúde, os 3 com referência na região de saúde fora de região metropolitana e 16 dos 52 com referência na região de saúde dentro de região metropolitana. O ranking dos 37 está na parte 1; na parte 2, os 80 são avaliados juntos com os mesmos critérios, para rever a escolha. As partes 3 a 6 mostram o grupo anterior, de 45 municípios: os 45 municípios selecionados (dez/2026), todos entre os 80: 13 sem referência na macrorregião, 12 com referência na macro mas só fora da região de saúde, 20 com referência na região de saúde (18 em macro com dupla hipossuficiência em cirurgia oncológica e 2 priorizados pela equipe: Pindamonhangaba e São Vicente, SP). Avaliados nos quatro critérios pedidos: (1) capacidade instalada; (2) solicitação de habilitação no MS ou PT em publicação; (3) necessidade de ampliação no Plano de Atenção Oncológica; (4) macro com dupla hipossuficiência. O critério 3 vem do formulário “Fortalecimento da Rede de Prevenção e Controle do Câncer”, respondido pelos estados até 17/12/2026; onde o estado ainda não respondeu, vale provisoriamente o que diz o plano estadual de oncologia, até chegar a resposta do gestor.</p>
       </div>
       <div class="rc-kpis" id="sl-kpis"></div>
-      <nav class="sec-nav" aria-label="Partes da seção"><a href="#sl-p0">1. Ranking dos 37 priorizados</a><a href="#sl-p1">2. Resumo nos 4 critérios (45)</a><a href="#sl-p2">3. Ranking dos 45</a><a href="#sl-p3">4. Mapa</a><a href="#sl-p4">5. Tabela completa</a></nav>
+      <nav class="sec-nav" aria-label="Partes da seção"><a href="#sl-p0">1. Ranking dos 37 priorizados</a><a href="#sl-p80">2. Os 80 no mesmo ranking</a><a href="#sl-p1">3. Resumo nos 4 critérios (45)</a><a href="#sl-p2">4. Ranking dos 45</a><a href="#sl-p3">5. Mapa</a><a href="#sl-p4">6. Tabela completa</a></nav>
       <h3 class="gs-h sec-p" id="sl-p0"><span>1</span> Ranking de priorização dos 37 priorizados (proposta)</h3>
       <p class="sec-lead">Dos 80 municípios, 37 foram priorizados para a próxima fase, avaliados nos mesmos 4 critérios.</p>
       <div id="sl-rank37"></div>
-      <h3 class="gs-h sec-p" id="sl-p1"><span>2</span> Quadro-resumo: os 45 nos 4 critérios</h3>
+      <h3 class="gs-h sec-p" id="sl-p80"><span>2</span> Os 80 no mesmo ranking: a escolha dos 37 revista</h3>
+      <p class="sec-lead">Os 80 municípios com 150 mil habitantes ou mais sem CACON/UNACON avaliados juntos, nos mesmos 4 critérios e com o mesmo desempate dos 37. Serve para rever a escolha: quem ficou de fora com nota maior e quem foi escolhido com nota menor.</p>
+      <div id="sl-rank80"></div>
+      <h3 class="gs-h sec-p" id="sl-p1"><span>3</span> Quadro-resumo: os 45 nos 4 critérios</h3>
       <p class="sec-lead">Como cada município se sai em capacidade instalada, pedido de habilitação, plano estadual e dupla hipossuficiência.</p>
       <div id="sl-quadro"></div>
-      <h3 class="gs-h sec-p" id="sl-p2"><span>3</span> Ranking de priorização dos 45 (proposta)</h3>
+      <h3 class="gs-h sec-p" id="sl-p2"><span>4</span> Ranking de priorização dos 45 (proposta)</h3>
       <p class="sec-lead">Os mesmos 4 critérios viram nota de 0 a 5 e são somados.</p>
       <div id="sl-rank"></div>
-      <h3 class="gs-h sec-p" id="sl-p3"><span>4</span> Os 45 no mapa</h3>
+      <h3 class="gs-h sec-p" id="sl-p3"><span>5</span> Os 45 no mapa</h3>
       <div id="sl-mapa"></div>
-      <h3 class="gs-h sec-p" id="sl-p4"><span>5</span> Tabela completa dos 45</h3>
+      <h3 class="gs-h sec-p" id="sl-p4"><span>6</span> Tabela completa dos 45</h3>
       <div class="tools">
         <select id="sl-grupo" aria-label="Grupo do estudo"><option value="">Todos os grupos do estudo</option></select>
         <input class="search" id="busca-sl" type="search" placeholder="Buscar município" aria-label="Buscar município selecionado">
@@ -2817,6 +2820,44 @@ const R37 = [[1,"Porto Seguro","BA","B. Ref. só fora da região",4,5,5,5,19,350
       h('td', { class: 'num' }, String(r[4]), r[13] ? sub('falta: ' + r[13]) : null), h('td', { class: 'num' }, String(r[5]), sub(r[10])), h('td', { class: 'num' }, String(r[6]), sub(r[11])), h('td', { class: 'num' }, String(r[7]), sub(r[12])),
       h('td', { class: 'num rk-t' }, String(r[8])), h('td', { class: 'num' }, nf.format(r[9])))))));
   box.replaceChildren(tg, nota, tab);
+})();
+</script>
+<script>
+const R80 = [[1,"Porto Seguro","BA","B",4,5,5,5,19,350,"no município",1],[2,"Barueri","SP","A",5,3,5,5,18,515,"no município",1],[3,"Alagoinhas","BA","A",5,3,5,5,18,276,"no município",0],[4,"Osasco","SP","A",5,3,4,5,17,1202,"na região",1],[5,"Carapicuíba","SP","A",5,3,4,5,17,749,"na região",1],[6,"Itapevi","SP","A",5,3,4,5,17,505,"na região",1],[7,"São Gonçalo","RJ","C",5,2,5,5,17,2200,"no município",1],[8,"Duque de Caxias","RJ","C",5,2,5,5,17,2082,"no município",1],[9,"Juazeiro do Norte","CE","C",5,3,4,5,17,598,"na região",0],[10,"Marabá","PA","A",5,1,5,5,16,310,"no município",1],[11,"Itaboraí","RJ","C",5,2,4,5,16,616,"na região",1],[12,"Maricá","RJ","C",5,2,4,5,16,509,"na região",1],[13,"Nova Friburgo","RJ","C",5,2,4,5,16,472,"na região",1],[14,"Aparecida de Goiânia","GO","A",5,3,2,5,15,866,"só na macro",1],[15,"Parauapebas","PA","A",5,1,4,5,15,229,"na região",1],[16,"São João de Meriti","RJ","C",4,2,4,5,15,1171,"na região",1],[17,"Mesquita","RJ","C",4,2,4,5,15,432,"na região",1],[18,"Nilópolis","RJ","C",4,2,4,5,15,349,"na região",1],[19,"Senador Canedo","GO","A",4,3,2,5,14,309,"só na macro",0],[20,"Santana de Parnaíba","SP","A",2,3,4,5,14,276,"na região",0],[21,"Angra dos Reis","RJ","B",5,2,2,5,14,438,"só na macro",1],[22,"Timon","MA","B",4,3,2,5,14,215,"só na macro",1],[23,"Belford Roxo","RJ","C",2,2,4,5,13,1350,"na região",1],[24,"Magé","RJ","C",2,2,4,5,13,646,"na região",1],[25,"Cotia","SP","C",5,3,0,5,13,525,"não prevê",0],[26,"Maracanaú","CE","C",5,3,5,0,13,450,"no município",0],[27,"Santa Rita","PB","C",5,3,2,3,13,355,"só na macro",0],[28,"Luziânia","GO","A",4,3,0,5,12,424,"não prevê",0],[29,"Itapetininga","SP","B",5,2,0,5,12,379,"não prevê",1],[30,"Jaboatão dos Guararapes","PE","C",5,3,4,0,12,1101,"na região",1],[31,"Itaquaquecetuba","SP","C",5,2,0,5,12,818,"não prevê",0],[32,"Caucaia","CE","C",5,3,4,0,12,735,"na região",1],[33,"Suzano","SP","C",5,2,0,5,12,646,"não prevê",0],[34,"São José dos Pinhais","PR","C",5,3,4,0,12,584,"na região",1],[35,"Paulista","PE","C",5,3,4,0,12,581,"na região",0],[36,"Olinda","PE","C",5,3,4,0,12,544,"na região",0],[37,"Várzea Grande","MT","C",5,3,4,0,12,419,"na região",0],[38,"Ferraz de Vasconcelos","SP","C",5,2,0,5,12,416,"não prevê",0],[39,"Francisco Morato","SP","C",4,3,0,5,12,372,"não prevê",0],[40,"Cabo de Santo Agostinho","PE","C",5,3,4,0,12,364,"na região",0],[41,"Rio das Ostras","RJ","C",3,2,2,5,12,353,"só na macro",1],[42,"Águas Lindas de Goiás","GO","A",3,3,0,5,11,490,"não prevê",1],[43,"Valparaíso de Goiás","GO","A",3,3,0,5,11,402,"não prevê",1],[44,"São José","SC","C",5,3,0,3,11,777,"não prevê",0],[45,"Praia Grande","SP","C",5,3,0,3,11,712,"não prevê",0],[46,"Embu das Artes","SP","C",3,3,0,5,11,554,"não prevê",0],[47,"Balneário Camboriú","SC","C",5,3,0,3,11,371,"não prevê",0],[48,"Pindamonhangaba","SP","C",5,3,0,3,11,363,"não prevê",1],[49,"Araucária","PR","C",4,3,4,0,11,288,"na região",0],[50,"Paranaguá","PR","B",5,3,2,0,10,266,"só na macro",0],[51,"Toledo","PR","B",5,3,2,0,10,238,"só na macro",1],[52,"São Vicente","SP","C",4,3,0,3,10,610,"não prevê",1],[53,"Colombo","PR","C",3,3,4,0,10,477,"na região",0],[54,"Fazenda Rio Grande","PR","C",3,3,4,0,10,325,"na região",0],[55,"Atibaia","SP","C",4,3,0,3,10,264,"não prevê",1],[56,"Santa Luzia","MG","C",4,1,4,0,9,468,"na região",0],[57,"Contagem","MG","B",5,1,2,0,8,990,"só na macro",1],[58,"Camaçari","BA","B",5,3,0,0,8,502,"não prevê",1],[59,"Serra","ES","C",5,3,0,0,8,815,"não prevê (plano)",0],[60,"Ribeirão das Neves","MG","C",3,1,4,0,8,756,"na região",0],[61,"Palhoça","SC","C",2,3,0,3,8,713,"não prevê",0],[62,"Mauá","SP","C",5,3,0,0,8,662,"não prevê",0],[63,"Cariacica","ES","C",5,3,0,0,8,574,"não prevê (plano)",0],[64,"Sumaré","SP","C",5,3,0,0,8,527,"não prevê",0],[65,"Gravataí","RS","C",5,1,2,0,8,508,"só na macro",1],[66,"Viamão","RS","C",5,1,2,0,8,500,"só na macro",0],[67,"Ananindeua","PA","C",5,3,0,0,8,492,"não prevê",1],[68,"Novo Hamburgo","RS","C",5,1,2,0,8,435,"só na macro",0],[69,"Parnamirim","RN","C",5,3,0,0,8,418,"não prevê (plano)",0],[70,"Camaragibe","PE","C",1,3,4,0,8,263,"na região",0],[71,"Ibirité","MG","B",4,1,2,0,7,356,"só na macro",0],[72,"Nossa Senhora do Socorro","SE","B",2,3,2,0,7,335,"só na macro",0],[73,"Lauro de Freitas","BA","B",4,3,0,0,7,313,"não prevê",1],[74,"Abaetetuba","PA","B",4,3,0,0,7,190,"não prevê",1],[75,"Hortolândia","SP","C",4,3,0,0,7,468,"não prevê",0],[76,"Santa Bárbara d'Oeste","SP","C",4,3,0,0,7,309,"não prevê",0],[77,"Trindade","GO","C",4,3,0,0,7,262,"não prevê",0],[78,"Alvorada","RS","C",3,1,2,0,6,425,"só na macro",0],[79,"São José de Ribamar","MA","C",3,3,0,0,6,315,"não prevê",0],[80,"Paço do Lumiar","MA","C",2,3,0,0,5,188,"não prevê",0]];
+(function () {
+  const box = document.getElementById('sl-rank80'); if (!box) return;
+  const nf = new Intl.NumberFormat('pt-BR');
+  const h = (t, a, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a || {})) { if (n.startsWith('on')) e[n] = v; else e.setAttribute(n, v); } e.append(...k.filter((x) => x !== null && x !== undefined && x !== false)); return e; };
+  const sub = (t) => h('div', { class: 'sl-sub' }, t);
+  const T2 = { 5: 'pedido no município', 3: 'nenhum pedido na macro', 2: 'só ampliação na macro', 1: 'serviço novo na macro', 0: 'já habilitado' };
+  const T4 = { 5: 'cirurgia e radioterapia', 3: 'só uma das duas', 0: 'nenhuma' };
+  const GN = { A: 'A. Sem ref. na macro', B: 'B. Ref. só fora da região', C: 'C. Ref. na região de saúde' };
+  const corte = R80[36][8];
+  const fora = R80.filter((r) => !r[11]), esc = R80.filter((r) => r[11]);
+  const acima = fora.filter((r) => r[8] > corte), emp = fora.filter((r) => r[8] === corte), abaixo = esc.filter((r) => r[8] < corte);
+  const ficam = esc.filter((r) => r[0] <= 37).length;
+  const nm = (L) => L.map((r) => `${r[1]} (${r[2]}, ${r[8]})`).join('; ');
+  const kp = (n, t) => h('div', { class: 'rc-kpi' }, h('b', null, String(n)), h('span', null, t));
+  const kpis = h('div', { class: 'rc-kpis' }, kp(ficam + ' de 37', 'escolhidos continuam entre os 37 primeiros'), kp(acima.length + ' de 43', `não escolhidos com nota maior que a do 37º (${corte} pontos)`), kp(emp.length, `não escolhidos empatados com o 37º (${corte} pontos)`), kp(abaixo.length + ' de 37', `escolhidos com nota abaixo de ${corte} pontos`));
+  const txt = h('div', { class: 'status rk-nota' },
+    h('p', null, h('b', null, 'Não escolhidos com nota maior que a do 37º: '), nm(acima) + '.'),
+    h('p', null, h('b', null, `Não escolhidos empatados com o 37º (${corte} pontos): `), emp.map((r) => `${r[1]} (${r[2]})`).join('; ') + '.'),
+    h('p', null, h('b', null, `Escolhidos com nota abaixo de ${corte}: `), nm(abaixo) + '.'),
+    h('p', null, h('b', null, 'Leitura: '), 'a escolha dos 37 seguiu o filtro territorial (grupos), não a nota. Na mesma régua, o caso mais forte de fora é Alagoinhas (BA): sem referência na macro, com previsão do estado no próprio município e dupla hipossuficiência. Os escolhidos que ficam abaixo têm em comum o estado não prever serviço ali ou a macro não ter dupla hipossuficiência.'),
+    h('p', null, h('b', null, 'Método: '), 'mesmas regras do ranking dos 37 (parte 1): capacidade instalada 0 a 5; solicitação de habilitação 0 a 5; Plano de Atenção Oncológica pela resposta do gestor (onde o estado não respondeu, vale o plano estadual: ES e RN); dupla hipossuficiência na macro 0 a 5. Empate: grupo A, depois B, depois C; persistindo, mais casos novos. Grupo C = referência na região de saúde, dentro ou fora de região metropolitana. Estudo para revisão da escolha; não substitui a seleção dos 37.'));
+  const sel = h('select', { 'aria-label': 'Quais municípios mostrar' }, h('option', { value: '' }, 'Todos os 80'), h('option', { value: '1' }, 'Só os 37 escolhidos'), h('option', { value: '0' }, 'Só os 43 não escolhidos'));
+  const wrap = h('div');
+  const draw = () => {
+    const v = sel.value, L = R80.filter((r) => v === '' || String(r[11]) === v);
+    wrap.replaceChildren(h('div', { class: 'tbl-wrap rk-wrap' }, h('table', { class: 'rk-tab' },
+      h('thead', null, h('tr', null, ...[['Posição', 'num'], ['Município'], ['UF'], ['Grupo'], ['Situação'], ['1. Capacidade', 'num'], ['2. Habilitação', 'num'], ['3. Plano', 'num'], ['4. Dupla hipo.', 'num'], ['Total (0–20)', 'num'], ['Casos novos/ano', 'num']].map((c) => h('th', { class: c[1] || '' }, c[0])))),
+      h('tbody', null, ...L.map((r) => h('tr', r[0] === 37 ? { style: 'border-bottom:3px solid #12352E' } : null, h('td', { class: 'num' }, h('b', null, r[0] + 'º')), h('td', { class: 'muni' }, r[1]), h('td', null, r[2]), h('td', null, GN[r[3]]),
+        h('td', null, r[11] ? h('b', null, 'Escolhido') : 'Não escolhido'),
+        h('td', { class: 'num' }, String(r[4]), sub(r[4] + ' de 5 itens')), h('td', { class: 'num' }, String(r[5]), sub(T2[r[5]] || '')), h('td', { class: 'num' }, String(r[6]), sub(r[10])), h('td', { class: 'num' }, String(r[7]), sub(T4[r[7]] || '')),
+        h('td', { class: 'num rk-t' }, String(r[8])), h('td', { class: 'num' }, nf.format(r[9]))))))));
+  };
+  sel.onchange = draw; draw();
+  box.replaceChildren(kpis, txt, h('div', { class: 'rk-filtro' }, sel, h('span', { class: 'status' }, '  A linha mais grossa marca a 37ª posição.')), wrap);
 })();
 </script>
 </body>
