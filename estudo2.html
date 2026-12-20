@@ -44,6 +44,7 @@ h3{font-family:var(--display);font-size:20px;margin:26px 0 8px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.step.off{opacity:.45}.vsel{border:2px solid var(--p3);font-weight:700;max-width:none!important}
 .step .n{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:14px;color:#fff;border-radius:99px;padding:2px 12px}
 .step h3{margin:10px 0 6px;font-size:19px}.step p{margin:0;font-size:15px}
+.step ol.itens{margin:8px 0 10px;padding-left:20px;font-size:15px}.step ol.itens li{margin:2px 0}.step .menos{display:block;font-family:var(--display);font-weight:800;font-size:34px;color:#B07A3A;line-height:1.1;margin-bottom:4px}
 .step .q{margin-top:12px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 .funnels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
 .fun h3{margin:0 0 12px}
@@ -126,17 +127,17 @@ footer{margin:40px 0 30px;font-size:14px;color:var(--muted)}
 <select class="sel vsel" id="f-v" aria-label="Versão da lógica"><option value="b1">B1 · com distância (5 critérios)</option><option value="op1">Opção 1 · 4 critérios</option><option value="orig">Lógica sem mínimo</option></select>
 <select class="sel" id="f-uf" aria-label="Filtrar por UF"><option value="">UF</option></select>
 <select class="sel" id="f-g" aria-label="Filtrar por grupo"><option value="">Grupo</option><option value="A">A · sem ref. macro</option><option value="B">B · sem ref. região</option><option value="C">C · ref. na região</option></select>
-<select class="sel" id="f-et" aria-label="Filtrar por etapa"><option value="">Etapa</option><option value="1">1 · pedido</option><option value="2">2 · plano</option><option value="3">3 · pente fino</option><option value="4">Estruturar antes</option></select>
+<select class="sel" id="f-et" aria-label="Filtrar por etapa"><option value="">Etapa</option><option value="1">1 · pedido</option><option value="2">2 · plano</option><option value="4">3 · retirados (estrutura mínima)</option><option value="3">4 · pente fino</option></select>
 <button class="btn" id="limpar" type="button" hidden>Limpar</button>
 </div></div>
 <main>
 <section id="logica"><div class="wrap">
-<div class="sec-head"><h2>A lógica, etapa por etapa</h2><p>As etapas 1 e 2 tiram da lista quem o estado já priorizou. Quem sobra passa pelo pente fino. Cada conjunto (80 e 91) tem o seu ranking e o seu número de vagas: 37 e 45, como na seleção atual.</p></div>
+<div class="sec-head"><h2>A lógica, etapa por etapa</h2><p>As etapas 1 e 2 colocam direto quem o estado já priorizou. Quem sobra passa pela estrutura mínima (etapa 3), que retira quem não tem estrutura, e o restante disputa as vagas no pente fino (etapa 4). Cada conjunto (80 e 91) tem o seu ranking e o seu número de vagas: 37 e 45, como na seleção atual.</p></div>
 <div class="steps">
 <div class="card step"><span class="n" style="background:var(--e1)">ETAPA 1 · entra direto</span><h3>Pedido de habilitação no próprio município</h3><p>Sem serviço habilitado na macro ou na região de saúde <b>e</b> com pedido de UNACON ou CACON (SAIPS, códigos 17.06 a 17.13) no próprio município.</p><div class="q" id="q1"></div></div>
 <div class="card step"><span class="n" style="background:var(--e2)">ETAPA 2 · entra direto</span><h3>Sem referência na macro e previsto no plano</h3><p>Sem serviço habilitado em toda a macrorregião <b>e</b> o estado prevê o serviço no próprio município (resposta do estado ou, se ele não respondeu, plano estadual).</p><div class="q" id="q2"></div></div>
-<div class="card step"><span class="n" style="background:var(--e3)">ETAPA 3 · pente fino</span><h3 id="st3h">Hierarquia e 5 critérios, sem peso</h3><p id="st3p"></p><div class="q" id="q3"></div></div>
-<div class="card step" id="st4"><span class="n" style="background:#B07A3A">OPÇÃO 1 · estrutura mínima</span><h3>Estruturar antes de habilitar</h3><p>No pente fino, só disputa vaga quem tem pelo menos <b>3 dos 5 itens</b> de capacidade instalada. Quem tem menos fica numa lista à parte: estruturar antes de habilitar. As etapas 1 e 2 não exigem o mínimo, porque o estado já priorizou esses municípios.</p><div class="q" id="q4"></div></div>
+<div class="card step" id="st4"><span class="n" style="background:#B07A3A">ETAPA 3 · estrutura mínima</span><h3>Retira quem não tem estrutura</h3><p>Cada município que sobrou das etapas 1 e 2 precisa ter pelo menos <b>3 destes 5 itens</b>:</p><ol class="itens"><li>hospital com mais de 100 leitos SUS;</li><li>UTI adulto SUS;</li><li>cirurgia oncológica pelo SUS nos últimos 12 meses;</li><li>tomografia SUS;</li><li>anatomopatológico SUS.</li></ol><p>Quem tem menos de 3 é <b>retirado da disputa</b> e vai para a lista <b>"estruturar antes de habilitar"</b>. As etapas 1 e 2 não exigem o mínimo, porque o estado já priorizou esses municípios.</p><div class="q" id="q4"></div></div>
+<div class="card step"><span class="n" style="background:var(--e3)">ETAPA 4 · pente fino</span><h3 id="st3h">Hierarquia e 5 critérios, sem peso</h3><p id="st3p"></p><div class="q" id="q3"></div></div>
 </div>
 </div></section>
 <section id="funil"><div class="wrap">
@@ -230,7 +231,7 @@ const GEO={"uf":[["AC","M143.1 405.3L142.9 405.9L143.2 406.2L143 406.9L140.8 409
 (function(){'use strict';
 const CUT={'80':37,'91':45},NOME={'80':'Os 80 (150 mil ou mais)','91':'Os 91 (100 a 149 mil)'},CORTE={'80':'37 atuais','91':'45 atuais'};
 const GC={A:'#C2412D',B:'#D49B2C',C:'#2F7FD1'},GT={A:'A · sem referência na macro',B:'B · sem referência na região (só na macro)',C:'C · com referência na região de saúde'};
-const EC={1:'#0B6E69',2:'#4AA89E',3:'#7C8D98',4:'#B07A3A'},ET={1:'1 · pedido',2:'2 · plano',3:'3 · pente fino',4:'estruturar antes'};
+const EC={1:'#0B6E69',2:'#4AA89E',3:'#7C8D98',4:'#B07A3A'},ET={1:'1 · pedido',2:'2 · plano',3:'4 · pente fino',4:'3 · retirado (estrutura)'};
 const nf=new Intl.NumberFormat('pt-BR');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=s=>document.querySelector(s);
@@ -245,8 +246,8 @@ function prep(){
  $('#ledger').innerHTML=[[ALL.length,'municípios analisados (80 + 91)'],[n1+n2,'entram direto (pedido de habilitação ou plano)'],[37+45,'vagas no total (37 + 45)'],[V!=='orig'?n4:'–',V!=='orig'?'sem estrutura mínima: estruturar antes':'sem exigência de estrutura mínima'],[trocas,'trocas em relação à seleção atual']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#q1').innerHTML=`<b>${n1} municípios:</b> ${lst(ALL.filter(o=>o.et===1))}.`;
  $('#q2').innerHTML=`<b>${n2} municípios:</b> ${lst(ALL.filter(o=>o.et===2))}.`;
- $('#q3').innerHTML=`<b>${ALL.filter(o=>o.et===3).length} municípios</b> disputam as vagas restantes: ${37-R['80'].filter(o=>o.et<3).length} nos 80 e ${45-R['91'].filter(o=>o.et<3).length} nos 91.`;
- $('#q4').innerHTML=V!=='orig'?`<b>${n4} municípios</b> ficam para estruturar antes: ${R['80'].filter(o=>o.et===4).length} dos 80 e ${R['91'].filter(o=>o.et===4).length} dos 91.`:'<b>Desligado nesta versão.</b> Troque para a opção 1 no seletor de versão.';
+ $('#q3').innerHTML=`<b>${ALL.filter(o=>o.et===3).length} municípios</b> com estrutura mínima disputam as vagas restantes: ${37-R['80'].filter(o=>o.et<3).length} nos 80 e ${45-R['91'].filter(o=>o.et<3).length} nos 91.`;
+ $('#q4').innerHTML=V!=='orig'?`<span class="menos">−${n4} municípios</span><b>Retirados nesta etapa:</b> ${R['80'].filter(o=>o.et===4).length} dos 80 e ${R['91'].filter(o=>o.et===4).length} dos 91. Vão para a lista de estruturar antes de habilitar.`:'<b>Desligado nesta versão.</b> Troque para a B1 ou a opção 1 no seletor de versão.';
  $('#st4').classList.toggle('off',V==='orig');
  $('#leit-b1').hidden=V!=='b1';$('#leit-op1').hidden=V!=='op1';$('#leit-orig').hidden=V!=='orig';
  $('#badge').textContent=V==='b1'?'ESTUDO · B1 · APROVADO PELA ÁREA TÉCNICA':V==='op1'?'ESTUDO · OPÇÃO 1 (COMPARAÇÃO)':'ESTUDO · LÓGICA SEM MÍNIMO (COMPARAÇÃO)';
@@ -270,10 +271,11 @@ function funil(){
   ${row('Analisados',L)}
   ${row('Etapa 1 · pedido',c(o=>o.et===1))}
   ${row('Etapa 2 · plano',c(o=>o.et===2))}
-  ${row('Pente fino · grupo A',c(o=>o.et===3&&o.g==='A'&&o.sel))}
-  ${row('Pente fino · grupo B',c(o=>o.et===3&&o.g==='B'&&o.sel))}
-  ${row('Pente fino · grupo C',c(o=>o.et===3&&o.g==='C'&&o.sel))}
-  ${V!=='orig'?row('Estruturar antes (fora)',c(o=>o.et===4)):''}
+  ${V!=='orig'?row('Etapa 3 · retirados (sem estrutura)',c(o=>o.et===4)):''}
+  ${row('Etapa 4 · disputam o pente fino',c(o=>o.et===3))}
+  ${row('Pente fino · entram do grupo A',c(o=>o.et===3&&o.g==='A'&&o.sel))}
+  ${row('Pente fino · entram do grupo B',c(o=>o.et===3&&o.g==='B'&&o.sel))}
+  ${row('Pente fino · entram do grupo C',c(o=>o.et===3&&o.g==='C'&&o.sel))}
   ${row('Selecionados',sel)}
   <p class="fnote">Vagas: ${cut}. Coincidem com os ${CORTE[k]}: <b>${R[k].filter(o=>o.sel&&o.at).length} de ${cut}</b>.${F.uf||F.g||F.et?' (com filtro aplicado)':''}</p>
   <ul class="leg" style="display:flex;gap:14px;margin-top:8px">${['A','B','C'].map(g=>`<li><span class="dot" style="background:${GC[g]}"></span>${g}</li>`).join('')}</ul></div>`;}).join('');
@@ -281,7 +283,7 @@ function funil(){
 // mapa
 const NS='http://www.w3.org/2000/svg',S=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
 let modo='et',conj='todos',view={x:0,y:0,w:980,h:990};const FULL={...view};
-const MODOS={et:['Etapa',o=>EC[o.et],[[EC[1],'Etapa 1 · pedido de habilitação'],[EC[2],'Etapa 2 · sem ref. na macro e no plano'],[EC[3],'Etapa 3 · pente fino'],[EC[4],'Estruturar antes de habilitar']]],
+const MODOS={et:['Etapa',o=>EC[o.et],[[EC[1],'Etapa 1 · pedido de habilitação'],[EC[2],'Etapa 2 · sem ref. na macro e no plano'],[EC[4],'Etapa 3 · retirado por estrutura (estruturar antes)'],[EC[3],'Etapa 4 · pente fino']]],
  g:['Grupo',o=>GC[o.g],[[GC.A,GT.A],[GC.B,GT.B],[GC.C,GT.C]]],
  mud:['Mudança',o=>o.mud?(o.sel?'#0B6E69':'#C2412D'):(o.sel?'#7FB8D8':'#D7DDE1'),[['#0B6E69','Entra (não estava)'],['#C2412D','Sai (estava)'],['#7FB8D8','Continua selecionado'],['#D7DDE1','Continua de fora']]],
  nt:['Nota (proporção do máximo)',o=>{const p=o.t/MX();return p>=.8?'#0B6E69':p>=.6?'#4AA89E':p>=.4?'#D49B2C':'#C2412D';},[['#0B6E69','80% ou mais do máximo'],['#4AA89E','60% a 79%'],['#D49B2C','40% a 59%'],['#C2412D','menos de 40%']]]};
