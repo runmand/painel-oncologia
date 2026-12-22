@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapas por estado · Oncologia no SUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --ink: #10293A;
+  --ink-2: #1D3D52;
+  --paper: #F3F5F4;
+  --card: #FFFFFF;
+  --line: #D8DFE2;
+  --muted: #5B6E7A;
+  --text: #13222C;
+  --p1: #0B6E69;
+  --p2: #4AA89E;
+  --p3: #D49B2C;
+  --p4: #AEB9C0;
+  --gap: #C2412D;
+  --gap-soft: #F6E3DF;
+  --focus: #2F7FD1;
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.5 var(--body); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+button, input, select { font: inherit; color: inherit; }
+
+/* topo */
+.top { background: var(--ink); color: #E8EFF2; padding: 40px 0 0; }
+.top-meta { font-size: 14px; color: #A9BCC7; margin: 0 0 18px; }
+.top h1 { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 4.6vw, 58px); line-height: 1.02; letter-spacing: -0.02em; margin: 0; max-width: 17ch; color: #fff; }
+.top-lead { font-size: 19px; line-height: 1.55; max-width: 62ch; margin: 20px 0 34px; color: #D3E0E6; }
+.ledger { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #2E5168; }
+.ledger div { padding: 18px 18px 22px 0; border-right: 1px solid #2E5168; margin-right: 18px; }
+.ledger div:last-child { border-right: 0; margin-right: 0; }
+.ledger b { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.4vw, 44px); line-height: 1; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ledger span { display: block; margin-top: 8px; font-size: 14px; line-height: 1.35; color: #A9BCC7; }
+.ledger .is-gap b { color: #FF8C73; }
+@media (max-width: 860px) { .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ledger div { border-right: 0; border-bottom: 1px solid #2E5168; } }
+
+/* barra de filtros */
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(243,245,244,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+.bar nav { display: flex; gap: 4px; margin-right: auto; flex-wrap: wrap; }
+.bar nav a { color: var(--muted); text-decoration: none; padding: 6px 8px; border-radius: 6px; font-size: 14.5px; }
+.bar nav a:hover { color: var(--text); background: #E4E9EB; }
+.sel { width: 150px; appearance: none; text-overflow: ellipsis; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235B6E7A'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1px solid var(--line); border-radius: 8px; padding: 7px 30px 7px 11px; font-size: 14px; max-width: 100%; }
+.btn { border: 1px solid var(--ink); background: var(--ink); color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.btn:hover { background: var(--ink-2); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 400; }
+.btn-ghost:hover { background: #E4E9EB; }
+.status { font-size: 13px; color: var(--muted); }
+
+/* seções */
+section { padding: 56px 0 8px; scroll-margin-top: 64px; }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: 26px; }
+.sec-head h2 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.08; letter-spacing: -0.015em; margin: 0; color: var(--ink); }
+.sec-head p { margin: 0; color: var(--muted); max-width: 60ch; }
+@media (max-width: 860px) { .sec-head { grid-template-columns: 1fr; gap: 10px; } }
+
+/* gráfico de unidades */
+.units { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
+.units-grid { display: grid; grid-template-columns: 210px repeat(3, minmax(220px, 1fr)); min-width: 900px; }
+.u-colh { padding: 18px 18px 14px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); }
+.u-colh strong { display: block; font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.u-colh small { color: var(--muted); font-size: 13px; }
+.u-colh.is-gap { background: var(--gap-soft); }
+.u-colh.is-gap strong { color: var(--gap); }
+.u-corner { border-bottom: 1px solid var(--line); padding: 18px; color: var(--muted); font-size: 13px; display: flex; align-items: flex-end; }
+.u-rowh { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+.u-rowh i { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; }
+.u-rowh strong { display: block; font-size: 15px; line-height: 1.25; }
+.u-rowh small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; margin-top: 3px; }
+.u-cell { border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 6px; min-height: 78px; position: relative; }
+.u-cell.is-gap { background: #FCF4F2; }
+.u-cell.is-hot { background: repeating-linear-gradient(135deg, #FBE9E5 0 8px, #FCF4F2 8px 16px); }
+.u-count { position: absolute; right: 10px; bottom: 6px; font-family: var(--display); font-weight: 700; font-size: 22px; color: #C9D3D8; font-variant-numeric: tabular-nums; pointer-events: none; }
+.u-cell.is-gap .u-count { color: #E8B9AF; }
+.u-grid-last .u-rowh, .u-grid-last.u-cell { border-bottom: 0; }
+.dot { border: 0; padding: 0; border-radius: 50%; cursor: pointer; flex: none; position: relative; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); transition: transform .12s ease; }
+.dot:hover, .dot.is-sel { transform: scale(1.12); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
+.dot.is-dim { opacity: .18; }
+.chip { display: inline-flex; align-items: center; gap: 7px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 13px; cursor: pointer; }
+.chip .dot { box-shadow: none; }
+.chip:hover, .chip.is-sel { border-color: var(--ink); }
+.units-foot { display: flex; flex-wrap: wrap; gap: 18px; padding: 12px 18px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); background: #FAFBFB; }
+.units-foot span { display: inline-flex; align-items: center; gap: 6px; }
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; max-width: 260px; box-shadow: 0 8px 24px rgba(16,41,58,.25); }
+.tip b { font-family: var(--display); font-size: 15px; }
+.tip span { display: block; color: #B9CBD4; }
+
+/* barras */
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 12px; }
+.bars svg { display: block; width: 100%; }
+.bars text { font-family: var(--body); font-size: 13px; fill: var(--text); }
+.bars .lab { fill: var(--text); }
+.bars .val { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.bars .ax { fill: var(--muted); font-size: 12px; }
+.bars rect.bar-r { cursor: pointer; }
+.bars rect.bar-r:hover { opacity: .85; }
+.legend-ref { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); padding: 10px 0 6px; }
+.legend-ref span { display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* tabela */
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.search { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--card); min-width: 260px; flex: 1 1 260px; max-width: 420px; }
+.tbl-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: auto; max-height: 640px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { position: sticky; top: 0; background: #F8FAFA; text-align: left; font-weight: 700; font-size: 13px; color: var(--muted); padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; z-index: 1; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 3px solid var(--focus); }
+th .arr { color: var(--ink); margin-left: 4px; }
+td { padding: 10px 12px; border-bottom: 1px solid #EDF1F2; vertical-align: top; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #F4F8F8; }
+tbody tr.is-sel { background: #E6F1F0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muni { font-weight: 700; }
+#tab-hosp td.muni { min-width: 280px; }
+#tab-mun td.muni { min-width: 150px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; }
+.pill i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.gaptxt { color: var(--gap); font-weight: 700; }
+.zero { color: #B5C0C6; }
+
+/* hospitais */
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.toggle input { width: 16px; height: 16px; accent-color: var(--p1); }
+
+/* propostas */
+.props { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .props { grid-template-columns: 1fr; } }
+.feature { background: var(--ink); color: #E8EFF2; border-radius: 14px; padding: 26px; }
+.feature h3 { font-family: var(--display); font-size: 26px; line-height: 1.12; margin: 0 0 12px; color: #fff; }
+.feature p { margin: 0 0 12px; color: #C9D8DF; }
+.feature dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 18px 0 0; font-size: 14px; }
+.feature dt { color: #93AAB6; }
+.feature dd { margin: 0; }
+.plist { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.plist-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid #EDF1F2; }
+.plist-row:last-child { border-bottom: 0; }
+.plist-row strong { font-size: 14.5px; }
+.plist-row small { color: var(--muted); font-size: 13px; grid-column: 1 / -1; }
+.tag { font-size: 12px; border-radius: 999px; padding: 2px 9px; white-space: nowrap; align-self: start; }
+.tag-new { background: #DDF0EC; color: var(--p1); font-weight: 700; }
+.tag-std { background: #EEF2F3; color: var(--muted); }
+.plist h4 { margin: 0; padding: 14px 16px 10px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); font-weight: 700; }
+
+/* critérios */
+.crit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.crit div { padding: 20px; border-right: 1px solid var(--line); }
+.crit div:last-child { border-right: 0; }
+.crit i { display: block; width: 28px; height: 6px; border-radius: 3px; margin-bottom: 12px; }
+.crit strong { display: block; font-family: var(--display); font-size: 18px; line-height: 1.15; margin-bottom: 8px; color: var(--ink); }
+.crit p { margin: 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 960px) { .crit { grid-template-columns: 1fr 1fr; } .crit div:nth-child(2) { border-right: 0; } .crit div { border-bottom: 1px solid var(--line); } }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 26px; color: var(--muted); font-size: 14px; }
+.notes h3 { font-family: var(--display); font-size: 18px; color: var(--ink); margin: 0 0 8px; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin-bottom: 6px; }
+@media (max-width: 860px) { .notes { grid-template-columns: 1fr; } }
+footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
+
+/* ficha */
+.scrim { position: fixed; inset: 0; background: rgba(16,41,58,.35); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--card); z-index: 61; transform: translateX(102%); transition: transform .25s ease; overflow-y: auto; box-shadow: -12px 0 40px rgba(16,41,58,.18); }
+.drawer.on { transform: none; }
+.d-head { background: var(--ink); color: #fff; padding: 22px 24px 20px; position: sticky; top: 0; z-index: 2; }
+.d-head h3 { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.05; margin: 0 40px 6px 0; }
+.d-head p { margin: 0; color: #B9CBD4; font-size: 14px; }
+.d-close { position: absolute; top: 16px; right: 16px; background: transparent; border: 1px solid #3B5D72; color: #fff; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 18px; line-height: 1; }
+.d-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.d-pills span { background: rgba(255,255,255,.1); border-radius: 999px; padding: 4px 11px; font-size: 13px; display: inline-flex; gap: 7px; align-items: center; }
+.d-pills span.is-gap { background: var(--gap); }
+.d-pills i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.d-body { padding: 20px 24px 40px; }
+.d-why { background: #F2F7F6; border-left: 4px solid var(--p1); padding: 12px 14px; border-radius: 0 8px 8px 0; margin: 0 0 20px; font-size: 15px; }
+.d-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+.d-big div { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.d-big b { display: block; font-family: var(--display); font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.d-big span { font-size: 12.5px; color: var(--muted); line-height: 1.3; display: block; margin-top: 4px; }
+.d-sec h4 { font-family: var(--display); font-size: 17px; color: var(--ink); margin: 22px 0 8px; }
+.d-sec dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px 14px; margin: 0; font-size: 14px; }
+.d-sec dt { color: var(--muted); }
+.d-sec dd { margin: 0; font-variant-numeric: tabular-nums; }
+.d-hosp { width: 100%; font-size: 13px; margin-top: 6px; }
+.d-hosp th { position: static; background: transparent; padding: 6px 6px; }
+.d-hosp td { padding: 7px 6px; cursor: default; }
+.d-hosp tbody tr { cursor: default; }
+@media print { .bar, .scrim, .drawer, .btn { display: none !important; } .tbl-wrap { max-height: none; } section { break-inside: avoid; } }
+
+/* v2 */
+.hl-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.hl-bar > span { font-size: 14px; color: var(--muted); margin-right: 4px; }
+.hl { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.hl b { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 700; }
+.hl[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.hl[aria-pressed="true"] b { color: #9FD9D1; }
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.lane { border-right: 1px solid var(--line); min-width: 0; }
+.lane:last-child { border-right: 0; }
+.lane-h { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.lane-h strong { display: block; font-family: var(--display); font-size: 17px; color: var(--ink); line-height: 1.2; }
+.lane-h small { color: var(--muted); font-size: 13px; }
+.lane.is-gap .lane-h { background: var(--gap-soft); }
+.lane.is-gap .lane-h strong { color: var(--gap); }
+.lane-b { padding: 16px; display: flex; flex-wrap: wrap; gap: 7px; align-content: flex-start; align-items: center; min-height: 160px; }
+.lane.is-gap .lane-b { background: #FCF6F4; }
+.lane-n { font-size: 13px; color: var(--muted); padding: 0 18px 14px; }
+.lane-n b { color: var(--ink); font-family: var(--display); font-size: 20px; }
+.dot.off { background: #CFD8DC !important; box-shadow: none; }
+.dot.on { background: var(--p1); }
+.chip.on .dot { background: var(--p1); }
+@media (max-width: 860px) { .lanes { grid-template-columns: 1fr; } .lane { border-right: 0; border-bottom: 1px solid var(--line); } }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag-op { font-size: 12px; background: #E3F1EF; color: #0A5753; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.tag-op.saips { background: #EAE6F5; color: #3F2F7A; }
+.map-slot { border: 2px dashed #A9BAC3; border-radius: 14px; background: repeating-linear-gradient(45deg, #EEF2F3 0 12px, #F3F6F6 12px 24px); min-height: 520px; display: grid; place-items: center; text-align: center; color: var(--muted); position: relative; overflow: hidden; }
+.map-slot.sm { min-height: 220px; border-radius: 10px; margin-top: 8px; }
+.map-empty { max-width: 46ch; padding: 24px; }
+.map-empty strong { display: block; font-family: var(--display); font-size: 22px; color: var(--ink); margin-bottom: 6px; }
+.map-slot.sm .map-empty strong { font-size: 16px; }
+.dev { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.dev summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+.dev pre { background: var(--ink); color: #D6E4EA; padding: 14px; border-radius: 10px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+.more { display: flex; justify-content: center; padding: 12px; }
+.ops { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 8px; }
+.ops li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; display: grid; gap: 2px; }
+.ops li strong { color: var(--ink); }
+.ops li span { color: var(--muted); font-size: 13px; }
+.ops li.saips { border-color: #CFC6EA; background: #F7F5FC; }
+.ops-empty { color: var(--muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(70px, auto)); gap: 4px 14px; font-size: 13.5px; margin: 0; }
+.kv .hd { color: var(--muted); font-size: 12px; font-weight: 700; }
+.kv span:nth-child(3n+2), .kv span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
+.kv .sub { padding-left: 12px; color: var(--muted); }
+.years { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 110px; margin-top: 6px; }
+.years div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11.5px; color: var(--muted); gap: 3px; }
+.years i { width: 70%; background: var(--p2); border-radius: 3px 3px 0 0; min-height: 1px; }
+.years b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.linkbtn { background: none; border: 0; color: var(--p1); text-decoration: underline; cursor: pointer; padding: 0; font-size: 14px; }
+.dist { font-size: 14px; border-radius: 10px; padding: 10px 12px; background: #F4F7F8; border: 1px solid var(--line); margin-bottom: 14px; }
+.dist b { font-family: var(--display); font-size: 18px; color: var(--ink); }
+.hab-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.hab-sum div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.hab-sum b { display: block; font-family: var(--display); font-size: 26px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hab-sum span { font-size: 13px; color: var(--muted); }
+@media (max-width: 760px) { .hab-sum { grid-template-columns: 1fr; } }
+.saips-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; }
+.saips-card.destaque { border: 2px solid #6B5AB8; }
+.saips-card .k { font-size: 12.5px; color: #4A3C8C; font-weight: 700; }
+.saips-card strong { font-size: 15px; }
+.saips-card small { color: var(--muted); font-size: 13px; }
+.saips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--card); padding: 7px 12px; font-size: 13.5px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.lane { display: flex; flex-direction: column; }
+.lane-b { flex: 1; }
+.lane.is-gap { background: #FCF6F4; }
+#tab-mun td:last-child { min-width: 300px; }
+#tab-cnes td.muni { min-width: 260px; }
+#tab-hab td.muni { min-width: 240px; }
+.d-sec dd { overflow-wrap: anywhere; }
+.bar .sel { flex: none; }
+
+.ledger { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); } .led:nth-child(2) { border-right: 0; } }
+.led { all: unset; cursor: pointer; display: block; padding: 18px 18px 22px 0; border-right: 1px solid #2E5168; margin-right: 18px; }
+.led:last-child { border-right: 0; margin-right: 0; }
+.led b { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.led span { display: block; margin-top: 10px; font-size: 15px; line-height: 1.35; color: #C3D3DB; max-width: 30ch; }
+.led small { display: inline-block; margin-top: 10px; font-size: 13px; color: #9FD9D1; text-decoration: underline; text-underline-offset: 3px; }
+.led.is-gap b { color: #FF8C73; }
+.led:hover small, .led:focus-visible small { color: #fff; }
+.led:focus-visible { outline: 3px solid #9FD9D1; outline-offset: 4px; border-radius: 6px; }
+@media (max-width: 760px) { .ledger { grid-template-columns: 1fr; } .led { border-right: 0; border-bottom: 1px solid #2E5168; margin-right: 0; } }
+.lanes { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+
+.saips-leg { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+.sl { display: inline-flex; align-items: center; gap: 8px; }
+.sl i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.sl-nova i { background: #1F8A5B; } .sl-alt i { background: #C9D3D8; } .sl-ras i { background: #fff; border: 1px dashed #A9BAC3; }
+.saips-card { border-left-width: 6px; }
+.saips-card.s-nova { background: #EAF6EF; border-color: #A9D8BE; border-left-color: #1F8A5B; }
+.saips-card.s-alt { border-left-color: #C9D3D8; }
+.saips-card.s-ras { border-style: dashed; border-left-style: solid; border-left-color: #E3E8EA; background: #FBFCFC; }
+.saips-card.destaque { border: 1px solid #A9D8BE; border-left: 6px solid #1F8A5B; }
+.s-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.s-tag { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: #EEF2F3; color: var(--muted); white-space: nowrap; }
+.s-nova .s-tag { background: #1F8A5B; color: #fff; }
+.s-nova .k { color: #17653F; }
+.s-atual { font-style: italic; }
+
+.ledger-plain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #2E5168; padding: 14px 0 22px; gap: 18px; }
+.ledger-plain b { display: block; font-family: var(--display); font-weight: 700; font-size: 24px; color: #DCE7EC; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ledger-plain span { display: block; font-size: 13px; color: #93AAB6; margin-top: 4px; line-height: 1.35; }
+@media (max-width: 760px) { .ledger-plain { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.mp-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+.mp-leg { display: flex; flex-wrap: wrap; gap: 14px; margin-left: auto; font-size: 13.5px; }
+.mp-leg label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.mp-leg i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.35); }
+.mp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; }
+.mp-box { position: relative; background: #EAF1F3; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.mp-box svg { display: block; width: 100%; height: 680px; touch-action: none; cursor: grab; }
+.mp-zoom { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
+.mp-zoom button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 5px 11px; cursor: pointer; font-size: 14px; }
+.mp-area { fill: #fff; stroke: #8FA6B3; stroke-width: .7; vector-effect: non-scaling-stroke; cursor: pointer; }
+.mp-area.gap { fill: #F6D9D6; }
+.mp-area:hover { fill: #DCEBEA; }
+.mp-area.sel { fill: #CBE6E2; stroke: #10293A; stroke-width: 1.8; }
+.mp-uf { fill: none; stroke: #10293A; stroke-width: 1.2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.mp-dot { stroke: #10293A; stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; }
+.mp-dot.off { opacity: .15; }
+.mp-line { stroke: #10293A; stroke-width: 2.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; fill: none; pointer-events: none; }
+.mp-side { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 16px; max-height: 682px; overflow: auto; font-size: 14px; }
+.mp-side h3 { margin: 0 0 4px; font-family: var(--display); font-size: 20px; color: var(--ink); line-height: 1.15; }
+.mp-side h4 { margin: 16px 0 4px; font-size: 14px; }
+.mp-side p { margin: 0 0 6px; color: var(--muted); }
+.mp-side ul { list-style: none; margin: 0; padding: 0; }
+.mp-side li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.mp-side li small { display: block; color: var(--muted); }
+.mp-tip { position: fixed; z-index: 70; pointer-events: none; background: #10293A; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 13px; max-width: 280px; white-space: pre-line; }
+.map-slot.sm svg { width: 100%; height: 260px; display: block; background: #EAF1F3; }
+.map-slot.sm { border-style: solid; border-width: 1px; }
+@media (max-width: 960px) { .mp-grid { grid-template-columns: 1fr; } .mp-box svg { height: 460px; } }
+
+/* recortes por município (v3) */
+.rc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+#sl-kpis { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.rc-kpis button { all: unset; cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: block; }
+.rc-kpis button:hover { border-color: var(--ink); }
+.rc-kpis button:focus-visible { outline: 3px solid var(--focus); }
+.rc-kpis b { display: block; font-family: var(--display); font-size: 30px; color: var(--ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.rc-kpis b small { font-size: 15px; color: var(--muted); font-weight: 400; }
+.rc-kpis span { display: block; font-size: 13.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.rc-kpis em { font-style: normal; color: var(--text); font-weight: 700; }
+@media (max-width: 960px) { .rc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .rc-kpis { grid-template-columns: 1fr; } }
+.rc-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.rc-card td.muni { white-space: nowrap; }
+.rc-card td:first-child, .rc-card th:first-child { width: 30%; }
+.rc-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 10px; min-width: 0; overflow-x: auto; }
+.rc-card h3 { font-family: var(--display); font-size: 19px; color: var(--ink); margin: 0 0 2px; }
+.rc-card > p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.rc-card table { font-size: 13.5px; }
+.rc-card th { position: static; background: transparent; padding: 7px 8px; white-space: normal; vertical-align: bottom; font-size: 12px; }
+.rc-card td { padding: 8px; }
+.rc-card tbody tr:focus-visible { outline: 3px solid var(--focus); }
+.rc-card tfoot td { font-weight: 700; border-top: 1px solid var(--line); border-bottom: 0; color: var(--ink); }
+.rc-n { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.rc-n i { display: inline-block; height: 9px; background: var(--p2); border-radius: 2px; }
+.rc-mx { margin-top: 16px; }
+.rc-mx table { min-width: 640px; }
+.rc-mx td.cell { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; cursor: pointer; border-left: 1px solid #EDF1F2; }
+.rc-mx td.cell.vazio { color: #C3CDD2; font-weight: 400; cursor: default; }
+.rc-mx td.cell small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+.rc-mx td.rowh { font-weight: 700; white-space: nowrap; }
+.rc-mx .seg { margin: 0 0 10px; }
+.rk-band td { background: #EEF4F4; color: var(--ink); font-weight: 700; cursor: default; font-size: 13px; border-top: 2px solid #CFE0DE; }
+.rk-band:hover td { background: #EEF4F4; }
+.rk-band small { font-weight: 400; color: var(--muted); margin-left: 8px; }
+.km-cell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.km-cell i { display: inline-block; height: 8px; border-radius: 2px; background: var(--p3); }
+.km-cell.longe i { background: var(--gap); }
+#tab-rank td.muni { min-width: 150px; }
+#tab-rank td.dest { min-width: 170px; }
+.cmp { width: 100%; font-size: 13px; }
+.cmp th { position: static; background: transparent; padding: 6px; }
+.cmp td { padding: 6px; cursor: default; }
+.cmp tbody tr { cursor: default; }
+.cmp .pos { display: inline-block; min-width: 54px; text-align: right; }
+.cmp .acima { color: var(--p1); font-weight: 700; }
+.cmp .abaixo { color: var(--gap); font-weight: 700; }
+.d-pills span.fx { background: rgba(159,217,209,.18); }
+
+/* divisão por município (v4) */
+.mp-area.mun { stroke: #B9C7CE; stroke-width: .35; }
+.mp-area.mun-alvo { fill: #F2B8AE; stroke: #B5523F; stroke-width: .6; }
+.mp-area.mun-cacon { fill: #BFD6F2; stroke: #5A86BE; stroke-width: .5; }
+.mp-area.mun-unacon { fill: #F8E3A3; stroke: #B99522; stroke-width: .5; }
+.mp-area.mun:hover, .mp-area.mun-alvo:hover, .mp-area.mun-cacon:hover, .mp-area.mun-unacon:hover { fill: #DCEBEA; }
+.mp-area.mun.sel, .mp-area.mun-alvo.sel, .mp-area.mun-cacon.sel, .mp-area.mun-unacon.sel { stroke: #10293A; stroke-width: 2; }
+.mp-leg .leg-mun { display: none; gap: 12px; }
+.mp-leg.is-mun .leg-mun { display: inline-flex; }
+.mp-leg.is-mun .leg-area { display: none; }
+.mp-leg .leg-mun i { border-radius: 2px; }
+.mp-mun { fill: #fff; stroke: #C3CFD5; stroke-width: .6; vector-effect: non-scaling-stroke; }
+.mp-mun.alvo { fill: #F2B8AE; stroke: #B5523F; stroke-width: 1.4; }
+.mp-mun.dest { fill: #DCE8F6; stroke: #5A86BE; stroke-width: 1.2; }
+.mp-regline { fill: none; stroke: #6F8794; stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.mp-side .btn { margin-top: 8px; }
+/* topo (v5) */
+.ledger { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.led:nth-child(n) { border-right: 1px solid #2E5168; }
+.led:last-child { border-right: 0; }
+.led b { font-size: clamp(40px, 4.4vw, 60px); }
+.led .led-pre { margin: 0 0 6px; font-size: 13.5px; color: #93AAB6; }
+.led em { display: block; font-style: normal; font-size: 13px; color: #93AAB6; margin-top: 8px; line-height: 1.35; max-width: 30ch; }
+@media (max-width: 1100px) { .ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); } .led:nth-child(3) { border-right: 0; } .led { border-bottom: 1px solid #2E5168; } }
+@media (max-width: 760px) { .ledger { grid-template-columns: 1fr; } .led:nth-child(n) { border-right: 0; } }
+.ledger-sec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; border-top: 1px solid #2E5168; padding: 14px 0 26px; }
+.ledger-sec button { all: unset; cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+.ledger-sec button:focus-visible { outline: 3px solid #9FD9D1; outline-offset: 4px; border-radius: 6px; }
+.ledger-sec b { font-family: var(--display); font-weight: 700; font-size: 24px; color: #DCE7EC; font-variant-numeric: tabular-nums; }
+.ledger-sec .is-gap b { color: #FF8C73; }
+.ledger-sec span { font-size: 13px; color: #93AAB6; line-height: 1.35; text-decoration: underline; text-decoration-color: #2E5168; text-underline-offset: 3px; }
+.ledger-sec button:hover span { color: #DCE7EC; }
+@media (max-width: 760px) { .ledger-sec { grid-template-columns: 1fr; } }
+/* abas e legenda do panorama (v6) */
+.pg-tabs { margin-bottom: 14px; }
+.lanes.pg-mun { grid-template-columns: 1fr; }
+.lanes.pg-grp { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; background: none; border: 0; border-radius: 0; overflow: visible; align-items: start; }
+.lanes.pg-grp .lane { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.lanes.pg-grp .lane.is-gap { background: #FCF6F4; }
+.lanes.pg-grp .lane-b { min-height: 0; padding: 12px; }
+.lanes.pg-grp .lane-h { padding: 12px 14px 10px; }
+.lanes.pg-grp .lane-h strong { font-size: 15.5px; }
+.lanes.pg-grp .lane-n { padding: 0 14px 10px; }
+.lanes.pg-grp .lane-n b { font-size: 16px; }
+.pan-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13.5px; }
+.pan-leg strong { color: var(--ink); }
+.pan-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.pan-leg small { color: var(--muted); font-size: 12.5px; flex-basis: 100%; }
+.lg-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; flex: none; }
+.lg-dot.on { background: var(--p1); }
+.lg-dot.off { background: #CFD8DC; }
+/* casos novos (v7) */
+.cs-leg { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.cs-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.cs-st { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.cs-st.ok, .cs-pill.ok { background: #DDF0EC; color: #0A5753; }
+.cs-st.def, .cs-pill.def { background: #FBDCD8; color: #9C1F2E; }
+.cs-st.sem, .cs-pill.sem { background: #F1C3BD; color: #6B0E1E; }
+.cs-st.ok { border: 1px solid #7FC4B8; } .cs-st.def { border: 1px solid #D7263D; } .cs-st.sem { border: 1px solid #7A1022; }
+.cs-pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+#tab-cs td:last-child { min-width: 260px; }
+#tab-cs td.muni { min-width: 180px; }
+tr.cs-mil td { background: #FFF6E6; }
+.cs-h3 { font-family: var(--display); font-size: 20px; color: var(--ink); margin: 28px 0 4px; }
+#seg-cs2 { margin-left: 4px; }
+/* mapa de casos (v8) */
+#cs-mapa { margin: 6px 0 22px; }
+#cs-mapa .mp-box svg { height: 600px; }
+#cs-mapa .mp-side { max-height: 602px; }
+.cm-tit { font-family: var(--display); font-size: 17px; color: var(--ink); }
+.cm-leg i { border-radius: 50%; }
+.cm-uf { fill: none; stroke: #5E7480; stroke-width: 1.1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.cm-area { stroke: #fff; stroke-width: .6px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.cm-area.off { fill: #E3E8EA; cursor: default; }
+.cm-area.st-ok { fill: #CDEBE2; } .cm-area.st-def { fill: #F8D3CF; } .cm-area.st-sem { fill: #EDB6B0; }
+.cm-area:hover, .cm-area.sel { stroke: #10293A; stroke-width: 2px; }
+.cm-c { fill-opacity: .78; stroke: #fff; stroke-width: 1.2px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.cm-c.st-ok { fill: #1A9E77; } .cm-c.st-def { fill: #D7263D; } .cm-c.st-sem { fill: #7A1022; }
+.cm-c.sel, .cm-c:hover { stroke: #10293A; stroke-width: 2.5px; fill-opacity: .95; }
+.cm-m { fill: #10293A; stroke: #fff; stroke-width: 1px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.cm-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+.cm-sum div { border-radius: 10px; padding: 8px 10px; }
+.cm-sum b { display: block; font-size: 24px; font-family: var(--display); }
+.cm-sum span { font-size: 12.5px; }
+.cm-sum .st-ok { background: #DDF0EC; color: #0A5753; } .cm-sum .st-def { background: #FBDCD8; color: #9C1F2E; } .cm-sum .st-sem { background: #F1C3BD; color: #6B0E1E; }
+.cm-pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 13px; }
+.cm-pill.st-ok { background: #DDF0EC; color: #0A5753 !important; } .cm-pill.st-def { background: #FBDCD8; color: #9C1F2E !important; } .cm-pill.st-sem { background: #F1C3BD; color: #6B0E1E !important; }
+.cm-dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 10px 0; }
+.cm-dl dt { color: var(--muted); } .cm-dl dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cm-rank li { padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.cm-rank span { color: var(--muted); }
+.cm-side ul li { padding: 3px 0; }
+.cm-nota { font-size: 12.5px; margin-top: 12px !important; }
+@media (max-width: 900px) { #cs-mapa .mp-grid { grid-template-columns: 1fr; } #cs-mapa .mp-box svg { height: 460px; } }
+/* selecionados (v9) */
+.sl-pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.sl-pill.s-sim { background: #FBDCD8; color: #9C1F2E; } .sl-pill.s-nao { background: #EEF1F3; color: #4A5D68; }
+.sl-pill.s-macro { background: #FFF0C7; color: #7A5600; } .sl-pill.s-hab { background: #DCE9FA; color: #174E93; }
+.sl-pill.s-amp { background: #F1E6FA; color: #5E2C86; }
+.sl-pill.s-wait { background: #fff; color: #6B7C86; border: 1px dashed #A9B7BF; }
+#tab-sl .sl-pill.s-sim { background: #DDF0EC; color: #0A5753; }
+.sl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 320px; white-space: normal; }
+.sl-txt { min-width: 230px; }
+.sl-det-b { max-width: 78ch; color: var(--muted); font-size: 15px; margin: 0 0 18px; } .sl-det-b p { margin: 0 0 8px; } .sl-det-b ul { margin: 0 0 12px; padding-left: 20px; } .sl-det-b b { color: var(--ink); }
+.rc-det { margin-top: 6px; } .rc-det > summary { cursor: pointer; display: inline-block; padding: 9px 16px; border: 1px solid var(--line, #d9dde3); border-radius: 18px; background: #fff; font-weight: 600; font-size: 14px; margin-bottom: 14px; list-style: none; } .rc-det > summary::-webkit-details-marker { display: none; } .rc-det > summary::before { content: "▸ "; } .rc-det[open] > summary::before { content: "▾ "; } .rc-det > summary:hover { background: #EEF3F8; }
+.s6-ufs { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 16px; } .s6-uf { background: #fff; border: 1px solid var(--line, #d9dde3); border-radius: 14px; padding: 14px 16px; } .s6-uf h4 { margin: 0 0 8px; font-size: 18px; } .s6-mac { border-top: 1px solid #eef0f3; padding: 10px 0; } .s6-mh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; } .s6-cands { display: grid; gap: 6px; margin-top: 8px; } .s6-c { border: 1px solid #eef0f3; border-radius: 10px; padding: 6px 10px; font-size: 13.5px; } .s6-c.sug { border-color: #4AA89E; background: #EEF8F6; } .s6-tag { margin-left: 8px; font-size: 11.5px; padding: 1px 7px; border-radius: 8px; background: #E3EEF8; color: #234E74; } .s6-nota { margin-top: 8px; }
+.s6-prod { font-size: 12.5px; color: #4a5560; background: #F6F8FA; border-radius: 8px; padding: 6px 9px; margin-top: 6px; } .s6-dist { margin-top: 6px; } .s6-novo { color: #7A3E0B; background: #FBE7D3; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+.sec-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; } .sec-nav a { font-size: 13.5px; padding: 5px 12px; border: 1px solid var(--line, #d9dde3); border-radius: 16px; text-decoration: none; color: inherit; background: #fff; } .sec-nav a:hover { background: #EEF3F8; } .sec-p { display: flex; align-items: center; gap: 10px; margin-top: 34px; scroll-margin-top: 165px; } .sec-p > span { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #234E74; color: #fff; font-size: 14px; flex: none; } .sec-lead { margin: -4px 0 12px; color: var(--muted, #5a6270); font-size: 14px; }
+.rk-chk { font-size: 13px; color: var(--muted, #555); margin-left: 10px; } .rk-filtro { margin: 0 0 10px; } .rk-filtro select { font: inherit; padding: 4px 6px; }
+.rk-wrap { max-height: 520px; margin-bottom: 18px; } .rk-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; } .rk-tab th, .rk-tab td { padding: 6px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .rk-tab th { position: sticky; top: 0; background: var(--card); } .rk-tab .num { text-align: right; font-variant-numeric: tabular-nums; } .rk-tab td.rk-t { font-weight: 700; font-size: 15px; color: var(--ink); background: #F3F7F8; } .rk-nota { margin: 0 0 10px; line-height: 1.5; }
+.tab-serv { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 10px; } .tab-serv th, .tab-serv td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; } .tab-serv th { color: var(--muted); font-weight: 600; } .tab-serv td.num { text-align: right; font-variant-numeric: tabular-nums; } .tab-serv tr.na-reg td { background: #EAF5F3; } .tab-serv tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+.sq-out { border-collapse: collapse; margin: 4px 0 2px; font-size: 12px; } .sq-out th, .sq-out td { border: 1px solid var(--line); padding: 2px 6px; text-align: left; } .sq-out th { background: #FFF4DE; color: #7A4A00; font-weight: 600; } .sq-out td.num { text-align: right; white-space: nowrap; }
+.sl-alerta { color: #8A4B00 !important; font-weight: 600; }
+.sl-pill.s-pe { border: 1px dashed currentColor; }
+#sl-mapa, #f91-mapa { margin: 6px 0 22px; }
+.f91-resumo { font-size: 14px; margin: 0 0 10px; color: var(--ink); }
+.f91-alerta { border: 1px solid #E0B04A; border-left: 5px solid #D49B2C; background: #FFF8E6; border-radius: 12px; padding: 12px 16px; margin: 0 0 18px; font-size: 14px; color: #4A3A10; } .f91-alerta b { color: #7A5600; } .f91-alerta span { display: block; margin-top: 6px; color: #5E4B1A; font-size: 13.5px; }
+#f91-mapa .mp-box svg { height: 620px; } #f91-mapa .mp-side { max-height: 622px; overflow: auto; }
+#f91-kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } #f91-kpis > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+#f91-tab table { width: 100%; border-collapse: collapse; font-size: 13.5px; } #f91-tab th, #f91-tab td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } #f91-tab th { position: sticky; top: 0; background: var(--card); } #f91-tab td.num { text-align: right; font-variant-numeric: tabular-nums; }
+#sl-mapa .mp-box svg { height: 600px; }
+#sl-mapa .mp-side { max-height: 602px; overflow: auto; }
+.sm-uf { fill: #EEF2F3; stroke: #8FA6B3; stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+.sm-uf:hover { fill-opacity: .8; } .sm-uf.sel { stroke: #10293A; stroke-width: 1.6; }
+.sm-mun { stroke: #fff; stroke-width: 0.4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.sm-c { stroke: #fff; cursor: pointer; }
+.sm-leg { list-style: none; padding: 0; margin: 10px 0; } .sm-leg li { margin: 0 0 9px; font-size: 14px; }
+.sm-leg i, .sq-chip i, .sq-tot i, .sq-g i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.sm-leg span { display: block; color: var(--muted); font-size: 12.5px; margin: 2px 0 0 17px; }
+.sm-nota { color: var(--muted); font-size: 13px; }
+.sq-tot { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.sq-tot > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.sq-leg { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.sq-tot ul { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13.5px; } .sq-tot em { font-style: normal; font-weight: 700; }
+.sq-tab td, .sq-tab th { vertical-align: top; } .sq-tab tbody tr:not(.sq-g) { cursor: pointer; }
+.sq-g td { background: #F3F5F4; font-weight: 700; font-family: var(--display); }
+.sq-chip { white-space: nowrap; font-size: 13.5px; } .sq-chip.tr i { background: #fff; border: 2px dashed; width: 8px; height: 8px; }
+@media (max-width: 900px) { #sl-mapa .mp-grid { grid-template-columns: 1fr; } #sl-mapa .mp-box svg { height: 460px; } }
+
+.sl-pe { color: #44606F; font-style: italic; }
+.gs-h { font-family: var(--display); font-size: 20px; margin: 26px 0 10px; }
+.gs-ufs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.gs-uf { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.gs-uf b { font-family: var(--display); font-size: 17px; } .gs-uf .st { font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
+.gs-uf.pend { border-style: dashed; background: transparent; }
+.gs-m { display: inline-block; font-size: 13px; border-radius: 6px; padding: 2px 7px; margin: 0 4px 4px 0; background: #EEF1F3; color: #4A5D68; }
+.gs-m.c43 { background: #DDF0EC; color: #0A5753; font-weight: 700; } .gs-m.hab { background: #DCE9FA; color: #174E93; } .gs-m.nao43 { background: #FBDCD8; color: #9C1F2E; }
+#tab-gs .sl-pill.s-sim { background: #DDF0EC; color: #0A5753; }
+#tab-gs td { vertical-align: top; font-size: 14px; } #tab-gs td.gs-txt { max-width: 340px; color: var(--muted); }
+.sl-g { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; white-space: nowrap; background: #EEF1F3; color: #10293A; }
+.sl-g.gA { background: #F6D9D6; } .sl-g.gB { background: #DCE9FA; } .sl-g.gC { background: #E5F2DD; } .sl-g.gD { background: #FFF0C7; } .sl-g.gE { background: #ECE3F5; }
+.sl-cap { display: inline-block; min-width: 38px; text-align: center; border-radius: 6px; padding: 2px 6px; font-weight: 700; }
+.sl-cap.p2 { background: #DDF0EC; color: #0A5753; } .sl-cap.p1 { background: #FFF0C7; color: #7A5600; } .sl-cap.p0 { background: #FBDCD8; color: #9C1F2E; }
+.sl-cap.c5, .sl-cap.c4 { background: #DDF0EC; color: #0A5753; } .sl-cap.c3 { background: #FFF0C7; color: #7A5600; } .sl-cap.c2, .sl-cap.c1, .sl-cap.c0 { background: #FBDCD8; color: #9C1F2E; }
+tr.sl-fora td { background: #FAFBFC; }
+#tab-sl tbody tr { cursor: pointer; } #tab-sl tbody tr.sl-fora { cursor: default; }
+.sl-nota { margin-top: 10px; }
+#sl-grupo { max-width: 420px; }
+
+.mf{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px}.mf button{border:1px solid #10293A;background:#fff;color:#10293A;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:14px}.mf button small{color:#9C1F2E;font-weight:700}.mf button.on{background:#10293A;color:#fff}.mf button.on small{color:#FFC9C2}
+.mp h3{font-family:var(--display);font-size:24px;margin:6px 0 4px}.mp h4{font-family:var(--display);font-size:19px;margin:26px 0 4px}.mp .lead{font-size:16px;margin:0 0 10px}
+.mg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}.mg figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.mg img{display:block;width:100%;height:auto}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:4px 0 14px}.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}.leg .ln{width:22px;height:0;border-top:2px dashed #263238;border-radius:0;vertical-align:4px}
+.ga-tw{overflow-x:auto}.ga-t{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}.ga-t th{background:#10293A;color:#fff;padding:7px 8px;text-align:left;font-size:12.5px;white-space:nowrap}.ga-t td{border-bottom:1px solid var(--line);padding:6px 8px}.ga-t td.n{text-align:right;white-space:nowrap}.ga-t td.km{color:#9C1F2E}.ga-t td.sv{color:#1E6B3A}.ga-t tr.tot td{font-weight:700;background:#EEF1F0}.ga-t a{color:#10293A}
+.gb{display:inline-block;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12.5px}.gb.A{background:#9C1F2E;color:#fff}.gb.B{background:#F3A99E;color:#5A1212}.gb.C1{background:#0B6E69;color:#fff}.gb.C2{background:#FFE7A8;color:#6B4E00}
+.ga-s{font-size:12.8px;color:var(--muted)}#mapasuf [hidden]{display:none!important}
+@media(max-width:900px){.mg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="top-meta">Rede de atenção oncológica no SUS, com dados até dezembro de 2026</p>
+    <h1>Mapas por estado: os 80 municípios e os serviços habilitados</h1>
+    <p class="top-lead">Em vermelho, os 80 municípios com mais de 150 mil habitantes sem CACON/UNACON próprio (compromisso do presidente). Em verde, os municípios que têm CACON ou UNACON. A linha tracejada liga cada município ao serviço habilitado mais próximo, com a distância por estrada.</p>
+  </div>
+</header>
+<div class="bar"><div class="wrap"><nav aria-label="Seções"><a href="index.html">Painel principal</a><a href="grupoA.html">Grupo A</a><a href="grupoB.html">Grupo B</a><a href="grupoC.html">Grupo C</a><a href="#mapasuf">Mapas por estado</a></nav></div></div>
+<main>
+  <section id="mapasuf"><div class="wrap">
+    <div class="leg"><span><i style="background:#C62828"></i>Município com mais de 150 mil hab. sem serviço (compromisso)</span><span><i style="background:#3E9B5F"></i>Município com CACON/UNACON</span><span><i class="ln"></i>Ligação ao serviço mais próximo</span></div>
+    <div class="mf" role="group" aria-label="Escolha o estado"><button data-f='BR' class='on'>Brasil</button><button data-f='BA' title='Bahia'>BA <small>4</small></button><button data-f='CE' title='Ceará'>CE <small>3</small></button><button data-f='ES' title='Espírito Santo'>ES <small>2</small></button><button data-f='GO' title='Goiás'>GO <small>6</small></button><button data-f='MA' title='Maranhão'>MA <small>3</small></button><button data-f='MG' title='Minas Gerais'>MG <small>4</small></button><button data-f='MT' title='Mato Grosso'>MT <small>1</small></button><button data-f='PA' title='Pará'>PA <small>4</small></button><button data-f='PB' title='Paraíba'>PB <small>1</small></button><button data-f='PE' title='Pernambuco'>PE <small>5</small></button><button data-f='PR' title='Paraná'>PR <small>6</small></button><button data-f='RJ' title='Rio de Janeiro'>RJ <small>12</small></button><button data-f='RN' title='Rio Grande do Norte'>RN <small>1</small></button><button data-f='RS' title='Rio Grande do Sul'>RS <small>4</small></button><button data-f='SC' title='Santa Catarina'>SC <small>3</small></button><button data-f='SE' title='Sergipe'>SE <small>1</small></button><button data-f='SP' title='São Paulo'>SP <small>20</small></button></div>
+    <div class='mp' data-uf='BR'><h3>Brasil: os 80 municípios e os serviços habilitados</h3><p class='ga-s'>Clique em um estado no quadro ou nos botões acima para ver o mapa dele.</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/brasil.jpg' alt='Mapa do Brasil com os 80 municípios em vermelho e os municípios com CACON/UNACON em verde'></figure>
+<div class='ga-tw'><table class='ga-t'><thead><tr><th>UF</th><th>Estado</th><th>Municípios</th><th>A</th><th>B</th><th>C</th><th>Mais distante do serviço</th></tr></thead><tbody><tr><td><a href='#uf-BA' data-go='BA'><b>BA</b></a></td><td>Bahia</td><td class='n'><b>4</b></td><td class='n'>1</td><td class='n'>2</td><td class='n'>1</td><td>224 km (Porto Seguro)</td></tr><tr><td><a href='#uf-CE' data-go='CE'><b>CE</b></a></td><td>Ceará</td><td class='n'><b>3</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>3</td><td>24 km (Maracanaú)</td></tr><tr><td><a href='#uf-ES' data-go='ES'><b>ES</b></a></td><td>Espírito Santo</td><td class='n'><b>2</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>2</td><td>28 km (Serra)</td></tr><tr><td><a href='#uf-GO' data-go='GO'><b>GO</b></a></td><td>Goiás</td><td class='n'><b>6</b></td><td class='n'>5</td><td class='n'>–</td><td class='n'>1</td><td>60 km (Luziânia)</td></tr><tr><td><a href='#uf-MA' data-go='MA'><b>MA</b></a></td><td>Maranhão</td><td class='n'><b>3</b></td><td class='n'>–</td><td class='n'>1</td><td class='n'>2</td><td>30 km (São José de Ribamar)</td></tr><tr><td><a href='#uf-MG' data-go='MG'><b>MG</b></a></td><td>Minas Gerais</td><td class='n'><b>4</b></td><td class='n'>–</td><td class='n'>2</td><td class='n'>2</td><td>31 km (Ribeirão das Neves)</td></tr><tr><td><a href='#uf-MT' data-go='MT'><b>MT</b></a></td><td>Mato Grosso</td><td class='n'><b>1</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>1</td><td>8 km (Várzea Grande)</td></tr><tr><td><a href='#uf-PA' data-go='PA'><b>PA</b></a></td><td>Pará</td><td class='n'><b>4</b></td><td class='n'>2</td><td class='n'>1</td><td class='n'>1</td><td>309 km (Parauapebas)</td></tr><tr><td><a href='#uf-PB' data-go='PB'><b>PB</b></a></td><td>Paraíba</td><td class='n'><b>1</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>1</td><td>14 km (Santa Rita)</td></tr><tr><td><a href='#uf-PE' data-go='PE'><b>PE</b></a></td><td>Pernambuco</td><td class='n'><b>5</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>5</td><td>36 km (Cabo de Santo Agostinho)</td></tr><tr><td><a href='#uf-PR' data-go='PR'><b>PR</b></a></td><td>Paraná</td><td class='n'><b>6</b></td><td class='n'>–</td><td class='n'>2</td><td class='n'>4</td><td>92 km (Paranaguá)</td></tr><tr><td><a href='#uf-RJ' data-go='RJ'><b>RJ</b></a></td><td>Rio de Janeiro</td><td class='n'><b>12</b></td><td class='n'>–</td><td class='n'>1</td><td class='n'>11</td><td>96 km (Angra dos Reis)</td></tr><tr><td><a href='#uf-RN' data-go='RN'><b>RN</b></a></td><td>Rio Grande do Norte</td><td class='n'><b>1</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>1</td><td>19 km (Parnamirim)</td></tr><tr><td><a href='#uf-RS' data-go='RS'><b>RS</b></a></td><td>Rio Grande do Sul</td><td class='n'><b>4</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>4</td><td>27 km (Gravataí)</td></tr><tr><td><a href='#uf-SC' data-go='SC'><b>SC</b></a></td><td>Santa Catarina</td><td class='n'><b>3</b></td><td class='n'>–</td><td class='n'>–</td><td class='n'>3</td><td>17 km (Palhoça)</td></tr><tr><td><a href='#uf-SE' data-go='SE'><b>SE</b></a></td><td>Sergipe</td><td class='n'><b>1</b></td><td class='n'>–</td><td class='n'>1</td><td class='n'>–</td><td>15 km (Nossa Senhora do Socorro)</td></tr><tr><td><a href='#uf-SP' data-go='SP'><b>SP</b></a></td><td>São Paulo</td><td class='n'><b>20</b></td><td class='n'>5</td><td class='n'>1</td><td class='n'>14</td><td>74 km (Itapetininga)</td></tr><tr class='tot'><td></td><td>Total</td><td class='n'>80</td><td class='n'>13</td><td class='n'>11</td><td class='n'>56</td><td></td></tr></tbody></table></div></div></div><div class='mp' data-uf='BA' id='uf-BA' hidden><h3>Bahia (BA)</h3><p class='lead'>4 municípios do compromisso (1 no grupo A, 2 no grupo B, 1 no grupo C) · de 27 a 224 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/BA.jpg' alt='Mapa de Bahia'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Alagoinhas</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>161.682</td><td class='sv'>Feira de Santana/BA</td><td class='n km'><b>77</b></td><td class='n'>68</td></tr><tr><td class='n'><b>2</b></td><td><b>Camaçari</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>323.676</td><td class='sv'>Salvador/BA</td><td class='n km'><b>50</b></td><td class='n'>48</td></tr><tr><td class='n'><b>3</b></td><td><b>Lauro de Freitas</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>221.023</td><td class='sv'>Salvador/BA</td><td class='n km'><b>27</b></td><td class='n'>29</td></tr><tr><td class='n'><b>4</b></td><td><b>Porto Seguro</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>184.087</td><td class='sv'>Teixeira de Freitas/BA</td><td class='n km'><b>224</b></td><td class='n'>224</td></tr></tbody></table></div></div></div><div class='mp' data-uf='CE' id='uf-CE' hidden><h3>Ceará (CE)</h3><p class='lead'>3 municípios do compromisso (3 no grupo C) · de 14 a 24 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/CE.jpg' alt='Mapa de Ceará'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Caucaia</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>380.944</td><td class='sv'>Fortaleza/CE</td><td class='n km'><b>17</b></td><td class='n'>22</td></tr><tr><td class='n'><b>2</b></td><td><b>Juazeiro do Norte</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>307.928</td><td class='sv'>Barbalha/CE</td><td class='n km'><b>14</b></td><td class='n'>20</td></tr><tr><td class='n'><b>3</b></td><td><b>Maracanaú</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>253.442</td><td class='sv'>Fortaleza/CE</td><td class='n km'><b>24</b></td><td class='n'>33</td></tr></tbody></table></div></div></div><div class='mp' data-uf='ES' id='uf-ES' hidden><h3>Espírito Santo (ES)</h3><p class='lead'>2 municípios do compromisso (2 no grupo C) · de 20 a 28 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/ES.jpg' alt='Mapa de Espírito Santo'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Cariacica</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>376.914</td><td class='sv'>Vitória/ES</td><td class='n km'><b>20</b></td><td class='n'>26</td></tr><tr><td class='n'><b>2</b></td><td><b>Serra</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>586.901</td><td class='sv'>Vitória/ES</td><td class='n km'><b>28</b></td><td class='n'>34</td></tr></tbody></table></div></div></div><div class='mp' data-uf='GO' id='uf-GO' hidden><h3>Goiás (GO)</h3><p class='lead'>6 municípios do compromisso (5 no grupo A, 1 no grupo C) · de 19 a 60 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/GO.jpg' alt='Mapa de Goiás'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Aparecida de Goiânia</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>560.996</td><td class='sv'>Goiânia/GO</td><td class='n km'><b>19</b></td><td class='n'>20</td></tr><tr><td class='n'><b>2</b></td><td><b>Luziânia</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>223.596</td><td class='sv'>Brasília/DF</td><td class='n km'><b>60</b></td><td class='n'>69</td></tr><tr><td class='n'><b>3</b></td><td><b>Senador Canedo</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>180.111</td><td class='sv'>Goiânia/GO</td><td class='n km'><b>24</b></td><td class='n'>25</td></tr><tr><td class='n'><b>4</b></td><td><b>Trindade</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>156.197</td><td class='sv'>Goiânia/GO</td><td class='n km'><b>27</b></td><td class='n'>30</td></tr><tr><td class='n'><b>5</b></td><td><b>Valparaíso de Goiás</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>223.210</td><td class='sv'>Brasília/DF</td><td class='n km'><b>37</b></td><td class='n'>41</td></tr><tr><td class='n'><b>6</b></td><td><b>Águas Lindas de Goiás</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>249.978</td><td class='sv'>Brasília/DF</td><td class='n km'><b>45</b></td><td class='n'>50</td></tr></tbody></table></div></div></div><div class='mp' data-uf='MA' id='uf-MA' hidden><h3>Maranhão (MA)</h3><p class='lead'>3 municípios do compromisso (1 no grupo B, 2 no grupo C) · de 7 a 30 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/MA.jpg' alt='Mapa de Maranhão'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Paço do Lumiar</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>153.903</td><td class='sv'>São Luís/MA</td><td class='n km'><b>26</b></td><td class='n'>33</td></tr><tr><td class='n'><b>2</b></td><td><b>São José de Ribamar</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>260.695</td><td class='sv'>São Luís/MA</td><td class='n km'><b>30</b></td><td class='n'>35</td></tr><tr><td class='n'><b>3</b></td><td><b>Timon</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>183.123</td><td class='sv'>Teresina/PI</td><td class='n km'><b>7</b></td><td class='n'>10</td></tr></tbody></table></div></div></div><div class='mp' data-uf='MG' id='uf-MG' hidden><h3>Minas Gerais (MG)</h3><p class='lead'>4 municípios do compromisso (2 no grupo B, 2 no grupo C) · de 18 a 31 km do serviço mais próximo</p><p class='ga-s'>No mapa do estado aparecem só os números; os nomes e as distâncias estão no mapa ampliado logo abaixo.</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/MG.jpg' alt='Mapa de Minas Gerais'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Contagem</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>652.973</td><td class='sv'>Belo Horizonte/MG</td><td class='n km'><b>18</b></td><td class='n'>22</td></tr><tr><td class='n'><b>2</b></td><td><b>Ibirité</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>180.404</td><td class='sv'>Betim/MG</td><td class='n km'><b>22</b></td><td class='n'>29</td></tr><tr><td class='n'><b>3</b></td><td><b>Ribeirão das Neves</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>348.996</td><td class='sv'>Belo Horizonte/MG</td><td class='n km'><b>31</b></td><td class='n'>33</td></tr><tr><td class='n'><b>4</b></td><td><b>Santa Luzia</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>231.473</td><td class='sv'>Belo Horizonte/MG</td><td class='n km'><b>23</b></td><td class='n'>30</td></tr></tbody></table></div></div><h4>Entorno de Belo Horizonte (mapa ampliado)</h4><p class='ga-s'>4 dos 4 municípios do estado ficam a até 70 km de Belo Horizonte.</p><div class='mg'><figure><img loading='lazy' src='mapas/MG_entorno.jpg' alt='Mapa ampliado do entorno de Belo Horizonte'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Contagem</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>652.973</td><td class='sv'>Belo Horizonte/MG</td><td class='n km'><b>18</b></td><td class='n'>22</td></tr><tr><td class='n'><b>2</b></td><td><b>Ibirité</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>180.404</td><td class='sv'>Betim/MG</td><td class='n km'><b>22</b></td><td class='n'>29</td></tr><tr><td class='n'><b>3</b></td><td><b>Ribeirão das Neves</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>348.996</td><td class='sv'>Belo Horizonte/MG</td><td class='n km'><b>31</b></td><td class='n'>33</td></tr><tr><td class='n'><b>4</b></td><td><b>Santa Luzia</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>231.473</td><td class='sv'>Belo Horizonte/MG</td><td class='n km'><b>23</b></td><td class='n'>30</td></tr></tbody></table></div></div></div><div class='mp' data-uf='MT' id='uf-MT' hidden><h3>Mato Grosso (MT)</h3><p class='lead'>1 município do compromisso (1 no grupo C) · a 8 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/MT.jpg' alt='Mapa de Mato Grosso'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Várzea Grande</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>323.172</td><td class='sv'>Cuiabá/MT</td><td class='n km'><b>8</b></td><td class='n'>9</td></tr></tbody></table></div></div></div><div class='mp' data-uf='PA' id='uf-PA' hidden><h3>Pará (PA)</h3><p class='lead'>4 municípios do compromisso (2 no grupo A, 1 no grupo B, 1 no grupo C) · de 18 a 309 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/PA.jpg' alt='Mapa de Pará'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Abaetetuba</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>173.638</td><td class='sv'>Belém/PA</td><td class='n km'><b>119</b></td><td class='n'>106</td></tr><tr><td class='n'><b>2</b></td><td><b>Ananindeua</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>510.563</td><td class='sv'>Belém/PA</td><td class='n km'><b>18</b></td><td class='n'>24</td></tr><tr><td class='n'><b>3</b></td><td><b>Marabá</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>293.344</td><td class='sv'>Imperatriz/MA</td><td class='n km'><b>235</b></td><td class='n'>205</td></tr><tr><td class='n'><b>4</b></td><td><b>Parauapebas</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>312.427</td><td class='sv'>Araguaína/TO</td><td class='n km'><b>309</b></td><td class='n'>302</td></tr></tbody></table></div></div></div><div class='mp' data-uf='PB' id='uf-PB' hidden><h3>Paraíba (PB)</h3><p class='lead'>1 município do compromisso (1 no grupo C) · a 14 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/PB.jpg' alt='Mapa de Paraíba'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Santa Rita</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>162.488</td><td class='sv'>João Pessoa/PB</td><td class='n km'><b>14</b></td><td class='n'>15</td></tr></tbody></table></div></div></div><div class='mp' data-uf='PE' id='uf-PE' hidden><h3>Pernambuco (PE)</h3><p class='lead'>5 municípios do compromisso (5 no grupo C) · de 6 a 36 km do serviço mais próximo</p><p class='ga-s'>No mapa do estado aparecem só os números; os nomes e as distâncias estão no mapa ampliado logo abaixo.</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/PE.jpg' alt='Mapa de Pernambuco'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Cabo de Santo Agostinho</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>219.044</td><td class='sv'>Recife/PE</td><td class='n km'><b>36</b></td><td class='n'>37</td></tr><tr><td class='n'><b>2</b></td><td><b>Camaragibe</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>156.425</td><td class='sv'>Recife/PE</td><td class='n km'><b>16</b></td><td class='n'>21</td></tr><tr><td class='n'><b>3</b></td><td><b>Jaboatão dos Guararapes</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>685.222</td><td class='sv'>Recife/PE</td><td class='n km'><b>23</b></td><td class='n'>23</td></tr><tr><td class='n'><b>4</b></td><td><b>Olinda</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>364.087</td><td class='sv'>Recife/PE</td><td class='n km'><b>6</b></td><td class='n'>7</td></tr><tr><td class='n'><b>5</b></td><td><b>Paulista</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>367.155</td><td class='sv'>Recife/PE</td><td class='n km'><b>19</b></td><td class='n'>19</td></tr></tbody></table></div></div><h4>Entorno de Recife (mapa ampliado)</h4><p class='ga-s'>5 dos 5 municípios do estado ficam a até 70 km de Recife.</p><div class='mg'><figure><img loading='lazy' src='mapas/PE_entorno.jpg' alt='Mapa ampliado do entorno de Recife'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Cabo de Santo Agostinho</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>219.044</td><td class='sv'>Recife/PE</td><td class='n km'><b>36</b></td><td class='n'>37</td></tr><tr><td class='n'><b>2</b></td><td><b>Camaragibe</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>156.425</td><td class='sv'>Recife/PE</td><td class='n km'><b>16</b></td><td class='n'>21</td></tr><tr><td class='n'><b>3</b></td><td><b>Jaboatão dos Guararapes</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>685.222</td><td class='sv'>Recife/PE</td><td class='n km'><b>23</b></td><td class='n'>23</td></tr><tr><td class='n'><b>4</b></td><td><b>Olinda</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>364.087</td><td class='sv'>Recife/PE</td><td class='n km'><b>6</b></td><td class='n'>7</td></tr><tr><td class='n'><b>5</b></td><td><b>Paulista</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>367.155</td><td class='sv'>Recife/PE</td><td class='n km'><b>19</b></td><td class='n'>19</td></tr></tbody></table></div></div></div><div class='mp' data-uf='PR' id='uf-PR' hidden><h3>Paraná (PR)</h3><p class='lead'>6 municípios do compromisso (2 no grupo B, 4 no grupo C) · de 15 a 92 km do serviço mais próximo</p><p class='ga-s'>No mapa do estado aparecem só os números; os nomes e as distâncias estão no mapa ampliado logo abaixo.</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/PR.jpg' alt='Mapa de Paraná'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Araucária</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>164.291</td><td class='sv'>Campo Largo/PR</td><td class='n km'><b>27</b></td><td class='n'>29</td></tr><tr><td class='n'><b>2</b></td><td><b>Colombo</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>242.698</td><td class='sv'>Curitiba/PR</td><td class='n km'><b>19</b></td><td class='n'>25</td></tr><tr><td class='n'><b>3</b></td><td><b>Fazenda Rio Grande</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>170.123</td><td class='sv'>Curitiba/PR</td><td class='n km'><b>30</b></td><td class='n'>37</td></tr><tr><td class='n'><b>4</b></td><td><b>Paranaguá</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>150.436</td><td class='sv'>Curitiba/PR</td><td class='n km'><b>92</b></td><td class='n'>74</td></tr><tr><td class='n'><b>5</b></td><td><b>São José dos Pinhais</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>353.874</td><td class='sv'>Curitiba/PR</td><td class='n km'><b>15</b></td><td class='n'>22</td></tr><tr><td class='n'><b>6</b></td><td><b>Toledo</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>162.658</td><td class='sv'>Cascavel/PR</td><td class='n km'><b>45</b></td><td class='n'>37</td></tr></tbody></table></div></div><h4>Entorno de Curitiba (mapa ampliado)</h4><p class='ga-s'>4 dos 6 municípios do estado ficam a até 70 km de Curitiba.</p><div class='mg'><figure><img loading='lazy' src='mapas/PR_entorno.jpg' alt='Mapa ampliado do entorno de Curitiba'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Araucária</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>164.291</td><td class='sv'>Campo Largo/PR</td><td class='n km'><b>27</b></td><td class='n'>29</td></tr><tr><td class='n'><b>2</b></td><td><b>Colombo</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>242.698</td><td class='sv'>Curitiba/PR</td><td class='n km'><b>19</b></td><td class='n'>25</td></tr><tr><td class='n'><b>3</b></td><td><b>Fazenda Rio Grande</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>170.123</td><td class='sv'>Curitiba/PR</td><td class='n km'><b>30</b></td><td class='n'>37</td></tr><tr><td class='n'><b>5</b></td><td><b>São José dos Pinhais</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>353.874</td><td class='sv'>Curitiba/PR</td><td class='n km'><b>15</b></td><td class='n'>22</td></tr></tbody></table></div></div></div><div class='mp' data-uf='RJ' id='uf-RJ' hidden><h3>Rio de Janeiro (RJ)</h3><p class='lead'>12 municípios do compromisso (1 no grupo B, 11 no grupo C) · de 10 a 96 km do serviço mais próximo</p><p class='ga-s'>No mapa do estado aparecem só os números; os nomes e as distâncias estão no mapa ampliado logo abaixo.</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/RJ.jpg' alt='Mapa de Rio de Janeiro'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Angra dos Reis</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>179.152</td><td class='sv'>Barra Mansa/RJ</td><td class='n km'><b>96</b></td><td class='n'>101</td></tr><tr><td class='n'><b>2</b></td><td><b>Belford Roxo</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>518.442</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>31</b></td><td class='n'>29</td></tr><tr><td class='n'><b>3</b></td><td><b>Duque de Caxias</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>866.167</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>21</b></td><td class='n'>20</td></tr><tr><td class='n'><b>4</b></td><td><b>Itaboraí</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>240.169</td><td class='sv'>Rio Bonito/RJ</td><td class='n km'><b>29</b></td><td class='n'>26</td></tr><tr><td class='n'><b>5</b></td><td><b>Magé</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>244.166</td><td class='sv'>Teresópolis/RJ</td><td class='n km'><b>39</b></td><td class='n'>53</td></tr><tr><td class='n'><b>6</b></td><td><b>Maricá</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>212.703</td><td class='sv'>Niterói/RJ</td><td class='n km'><b>44</b></td><td class='n'>61</td></tr><tr><td class='n'><b>7</b></td><td><b>Mesquita</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>178.780</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>37</b></td><td class='n'>41</td></tr><tr><td class='n'><b>8</b></td><td><b>Nilópolis</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>155.478</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>33</b></td><td class='n'>31</td></tr><tr><td class='n'><b>9</b></td><td><b>Nova Friburgo</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>203.460</td><td class='sv'>Teresópolis/RJ</td><td class='n km'><b>75</b></td><td class='n'>83</td></tr><tr><td class='n'><b>10</b></td><td><b>Rio das Ostras</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>168.626</td><td class='sv'>Macaé/RJ</td><td class='n km'><b>28</b></td><td class='n'>34</td></tr><tr><td class='n'><b>11</b></td><td><b>São Gonçalo</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>959.977</td><td class='sv'>Niterói/RJ</td><td class='n km'><b>10</b></td><td class='n'>13</td></tr><tr><td class='n'><b>12</b></td><td><b>São João de Meriti</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>466.487</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>27</b></td><td class='n'>25</td></tr></tbody></table></div></div><h4>Entorno de Rio de Janeiro (mapa ampliado)</h4><p class='ga-s'>9 dos 12 municípios do estado ficam a até 70 km de Rio de Janeiro.</p><div class='mg'><figure><img loading='lazy' src='mapas/RJ_entorno.jpg' alt='Mapa ampliado do entorno de Rio de Janeiro'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>2</b></td><td><b>Belford Roxo</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>518.442</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>31</b></td><td class='n'>29</td></tr><tr><td class='n'><b>3</b></td><td><b>Duque de Caxias</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>866.167</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>21</b></td><td class='n'>20</td></tr><tr><td class='n'><b>4</b></td><td><b>Itaboraí</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>240.169</td><td class='sv'>Rio Bonito/RJ</td><td class='n km'><b>29</b></td><td class='n'>26</td></tr><tr><td class='n'><b>5</b></td><td><b>Magé</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>244.166</td><td class='sv'>Teresópolis/RJ</td><td class='n km'><b>39</b></td><td class='n'>53</td></tr><tr><td class='n'><b>6</b></td><td><b>Maricá</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>212.703</td><td class='sv'>Niterói/RJ</td><td class='n km'><b>44</b></td><td class='n'>61</td></tr><tr><td class='n'><b>7</b></td><td><b>Mesquita</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>178.780</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>37</b></td><td class='n'>41</td></tr><tr><td class='n'><b>8</b></td><td><b>Nilópolis</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>155.478</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>33</b></td><td class='n'>31</td></tr><tr><td class='n'><b>11</b></td><td><b>São Gonçalo</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>959.977</td><td class='sv'>Niterói/RJ</td><td class='n km'><b>10</b></td><td class='n'>13</td></tr><tr><td class='n'><b>12</b></td><td><b>São João de Meriti</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>466.487</td><td class='sv'>Rio de Janeiro/RJ</td><td class='n km'><b>27</b></td><td class='n'>25</td></tr></tbody></table></div></div></div><div class='mp' data-uf='RN' id='uf-RN' hidden><h3>Rio Grande do Norte (RN)</h3><p class='lead'>1 município do compromisso (1 no grupo C) · a 19 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/RN.jpg' alt='Mapa de Rio Grande do Norte'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Parnamirim</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>273.952</td><td class='sv'>Natal/RN</td><td class='n km'><b>19</b></td><td class='n'>19</td></tr></tbody></table></div></div></div><div class='mp' data-uf='RS' id='uf-RS' hidden><h3>Rio Grande do Sul (RS)</h3><p class='lead'>4 municípios do compromisso (4 no grupo C) · de 8 a 27 km do serviço mais próximo</p><p class='ga-s'>No mapa do estado aparecem só os números; os nomes e as distâncias estão no mapa ampliado logo abaixo.</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/RS.jpg' alt='Mapa de Rio Grande do Sul'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Alvorada</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>194.061</td><td class='sv'>Porto Alegre/RS</td><td class='n km'><b>15</b></td><td class='n'>24</td></tr><tr><td class='n'><b>2</b></td><td><b>Gravataí</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>275.432</td><td class='sv'>Canoas/RS</td><td class='n km'><b>27</b></td><td class='n'>26</td></tr><tr><td class='n'><b>3</b></td><td><b>Novo Hamburgo</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>235.801</td><td class='sv'>São Leopoldo/RS</td><td class='n km'><b>8</b></td><td class='n'>12</td></tr><tr><td class='n'><b>4</b></td><td><b>Viamão</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>231.994</td><td class='sv'>Porto Alegre/RS</td><td class='n km'><b>22</b></td><td class='n'>32</td></tr></tbody></table></div></div><h4>Entorno de Porto Alegre (mapa ampliado)</h4><p class='ga-s'>4 dos 4 municípios do estado ficam a até 70 km de Porto Alegre.</p><div class='mg'><figure><img loading='lazy' src='mapas/RS_entorno.jpg' alt='Mapa ampliado do entorno de Porto Alegre'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Alvorada</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>194.061</td><td class='sv'>Porto Alegre/RS</td><td class='n km'><b>15</b></td><td class='n'>24</td></tr><tr><td class='n'><b>2</b></td><td><b>Gravataí</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>275.432</td><td class='sv'>Canoas/RS</td><td class='n km'><b>27</b></td><td class='n'>26</td></tr><tr><td class='n'><b>3</b></td><td><b>Novo Hamburgo</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>235.801</td><td class='sv'>São Leopoldo/RS</td><td class='n km'><b>8</b></td><td class='n'>12</td></tr><tr><td class='n'><b>4</b></td><td><b>Viamão</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>231.994</td><td class='sv'>Porto Alegre/RS</td><td class='n km'><b>22</b></td><td class='n'>32</td></tr></tbody></table></div></div></div><div class='mp' data-uf='SC' id='uf-SC' hidden><h3>Santa Catarina (SC)</h3><p class='lead'>3 municípios do compromisso (3 no grupo C) · de 12 a 17 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/SC.jpg' alt='Mapa de Santa Catarina'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Balneário Camboriú</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>154.525</td><td class='sv'>Itajaí/SC</td><td class='n km'><b>12</b></td><td class='n'>16</td></tr><tr><td class='n'><b>2</b></td><td><b>Palhoça</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>261.287</td><td class='sv'>Florianópolis/SC</td><td class='n km'><b>17</b></td><td class='n'>16</td></tr><tr><td class='n'><b>3</b></td><td><b>São José</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>301.218</td><td class='sv'>Florianópolis/SC</td><td class='n km'><b>13</b></td><td class='n'>12</td></tr></tbody></table></div></div></div><div class='mp' data-uf='SE' id='uf-SE' hidden><h3>Sergipe (SE)</h3><p class='lead'>1 município do compromisso (1 no grupo B) · a 15 km do serviço mais próximo</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/SE.jpg' alt='Mapa de Sergipe'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Nossa Senhora do Socorro</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>205.611</td><td class='sv'>Aracaju/SE</td><td class='n km'><b>15</b></td><td class='n'>17</td></tr></tbody></table></div></div></div><div class='mp' data-uf='SP' id='uf-SP' hidden><h3>São Paulo (SP)</h3><p class='lead'>20 municípios do compromisso (5 no grupo A, 1 no grupo B, 14 no grupo C) · de 8 a 74 km do serviço mais próximo</p><p class='ga-s'>No mapa do estado aparecem só os números; os nomes e as distâncias estão no mapa ampliado logo abaixo.</p>
+<div class='mg'><figure><img loading='lazy' src='mapas/SP.jpg' alt='Mapa de São Paulo'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Atibaia</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>168.162</td><td class='sv'>Bragança Paulista/SP</td><td class='n km'><b>25</b></td><td class='n'>25</td></tr><tr><td class='n'><b>2</b></td><td><b>Barueri</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>336.015</td><td class='sv'>São Paulo/SP</td><td class='n km'><b>29</b></td><td class='n'>29</td></tr><tr><td class='n'><b>3</b></td><td><b>Carapicuíba</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>398.772</td><td class='sv'>São Paulo/SP</td><td class='n km'><b>26</b></td><td class='n'>27</td></tr><tr><td class='n'><b>4</b></td><td><b>Cotia</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>291.704</td><td class='sv'>Itapecerica da Serra/SP</td><td class='n km'><b>22</b></td><td class='n'>28</td></tr><tr><td class='n'><b>5</b></td><td><b>Embu das Artes</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>260.113</td><td class='sv'>Itapecerica da Serra/SP</td><td class='n km'><b>12</b></td><td class='n'>17</td></tr><tr><td class='n'><b>6</b></td><td><b>Ferraz de Vasconcelos</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>186.816</td><td class='sv'>Mogi das Cruzes/SP</td><td class='n km'><b>22</b></td><td class='n'>29</td></tr><tr><td class='n'><b>7</b></td><td><b>Francisco Morato</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>171.806</td><td class='sv'>Franco da Rocha/SP</td><td class='n km'><b>8</b></td><td class='n'>10</td></tr><tr><td class='n'><b>8</b></td><td><b>Hortolândia</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>250.195</td><td class='sv'>Americana/SP</td><td class='n km'><b>21</b></td><td class='n'>22</td></tr><tr><td class='n'><b>9</b></td><td><b>Itapetininga</b></td><td><span class='gb B' title='serviço só em outra região da macro'>B</span></td><td class='n'>164.687</td><td class='sv'>Sorocaba/SP</td><td class='n km'><b>74</b></td><td class='n'>63</td></tr><tr><td class='n'><b>10</b></td><td><b>Itapevi</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>243.967</td><td class='sv'>Itapecerica da Serra/SP</td><td class='n km'><b>29</b></td><td class='n'>37</td></tr><tr><td class='n'><b>11</b></td><td><b>Itaquaquecetuba</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>384.436</td><td class='sv'>Mogi das Cruzes/SP</td><td class='n km'><b>22</b></td><td class='n'>27</td></tr><tr><td class='n'><b>12</b></td><td><b>Mauá</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>429.064</td><td class='sv'>Santo André/SP</td><td class='n km'><b>9</b></td><td class='n'>13</td></tr><tr><td class='n'><b>13</b></td><td><b>Osasco</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>761.441</td><td class='sv'>São Paulo/SP</td><td class='n km'><b>20</b></td><td class='n'>24</td></tr><tr><td class='n'><b>14</b></td><td><b>Pindamonhangaba</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>173.267</td><td class='sv'>Taubaté/SP</td><td class='n km'><b>17</b></td><td class='n'>21</td></tr><tr><td class='n'><b>15</b></td><td><b>Praia Grande</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>371.190</td><td class='sv'>Santos/SP</td><td class='n km'><b>13</b></td><td class='n'>16</td></tr><tr><td class='n'><b>16</b></td><td><b>Santa Bárbara d&#x27;Oeste</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>189.562</td><td class='sv'>Americana/SP</td><td class='n km'><b>10</b></td><td class='n'>11</td></tr><tr><td class='n'><b>17</b></td><td><b>Santana de Parnaíba</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>165.193</td><td class='sv'>Franco da Rocha/SP</td><td class='n km'><b>39</b></td><td class='n'>48</td></tr><tr><td class='n'><b>18</b></td><td><b>Sumaré</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>292.307</td><td class='sv'>Americana/SP</td><td class='n km'><b>12</b></td><td class='n'>12</td></tr><tr><td class='n'><b>19</b></td><td><b>Suzano</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>321.600</td><td class='sv'>Mogi das Cruzes/SP</td><td class='n km'><b>15</b></td><td class='n'>20</td></tr><tr><td class='n'><b>20</b></td><td><b>São Vicente</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>338.253</td><td class='sv'>Santos/SP</td><td class='n km'><b>8</b></td><td class='n'>11</td></tr></tbody></table></div></div><h4>Entorno de São Paulo (mapa ampliado)</h4><p class='ga-s'>15 dos 20 municípios do estado ficam a até 70 km de São Paulo.</p><div class='mg'><figure><img loading='lazy' src='mapas/SP_entorno.jpg' alt='Mapa ampliado do entorno de São Paulo'></figure><div class='ga-tw'><table class='ga-t'><thead><tr><th>#</th><th>Município</th><th>Grupo</th><th>Hab.</th><th>Serviço mais próximo</th><th>km</th><th>min</th></tr></thead><tbody><tr><td class='n'><b>1</b></td><td><b>Atibaia</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>168.162</td><td class='sv'>Bragança Paulista/SP</td><td class='n km'><b>25</b></td><td class='n'>25</td></tr><tr><td class='n'><b>2</b></td><td><b>Barueri</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>336.015</td><td class='sv'>São Paulo/SP</td><td class='n km'><b>29</b></td><td class='n'>29</td></tr><tr><td class='n'><b>3</b></td><td><b>Carapicuíba</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>398.772</td><td class='sv'>São Paulo/SP</td><td class='n km'><b>26</b></td><td class='n'>27</td></tr><tr><td class='n'><b>4</b></td><td><b>Cotia</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>291.704</td><td class='sv'>Itapecerica da Serra/SP</td><td class='n km'><b>22</b></td><td class='n'>28</td></tr><tr><td class='n'><b>5</b></td><td><b>Embu das Artes</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>260.113</td><td class='sv'>Itapecerica da Serra/SP</td><td class='n km'><b>12</b></td><td class='n'>17</td></tr><tr><td class='n'><b>6</b></td><td><b>Ferraz de Vasconcelos</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>186.816</td><td class='sv'>Mogi das Cruzes/SP</td><td class='n km'><b>22</b></td><td class='n'>29</td></tr><tr><td class='n'><b>7</b></td><td><b>Francisco Morato</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>171.806</td><td class='sv'>Franco da Rocha/SP</td><td class='n km'><b>8</b></td><td class='n'>10</td></tr><tr><td class='n'><b>10</b></td><td><b>Itapevi</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>243.967</td><td class='sv'>Itapecerica da Serra/SP</td><td class='n km'><b>29</b></td><td class='n'>37</td></tr><tr><td class='n'><b>11</b></td><td><b>Itaquaquecetuba</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>384.436</td><td class='sv'>Mogi das Cruzes/SP</td><td class='n km'><b>22</b></td><td class='n'>27</td></tr><tr><td class='n'><b>12</b></td><td><b>Mauá</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>429.064</td><td class='sv'>Santo André/SP</td><td class='n km'><b>9</b></td><td class='n'>13</td></tr><tr><td class='n'><b>13</b></td><td><b>Osasco</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>761.441</td><td class='sv'>São Paulo/SP</td><td class='n km'><b>20</b></td><td class='n'>24</td></tr><tr><td class='n'><b>15</b></td><td><b>Praia Grande</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>371.190</td><td class='sv'>Santos/SP</td><td class='n km'><b>13</b></td><td class='n'>16</td></tr><tr><td class='n'><b>17</b></td><td><b>Santana de Parnaíba</b></td><td><span class='gb A' title='sem serviço na macro'>A</span></td><td class='n'>165.193</td><td class='sv'>Franco da Rocha/SP</td><td class='n km'><b>39</b></td><td class='n'>48</td></tr><tr><td class='n'><b>19</b></td><td><b>Suzano</b></td><td><span class='gb C1' title='serviço na região, nota 12 a 20'>C1</span></td><td class='n'>321.600</td><td class='sv'>Mogi das Cruzes/SP</td><td class='n km'><b>15</b></td><td class='n'>20</td></tr><tr><td class='n'><b>20</b></td><td><b>São Vicente</b></td><td><span class='gb C2' title='serviço na região, nota 5 a 11'>C2</span></td><td class='n'>338.253</td><td class='sv'>Santos/SP</td><td class='n km'><b>8</b></td><td class='n'>11</td></tr></tbody></table></div></div></div>
+    <p class="ga-s" style="margin-top:18px">Grupos (SAGA 21/12/2026): A, sem CACON/UNACON no município, na região de saúde e na macro; B, serviço só em outra região da macro; C, serviço na própria região de saúde (C1 nota 12 a 20; C2 nota 5 a 11). Distância e tempo por estrada (OSRM), de centro a centro. Fontes: CNES out/2026; cadastro de oncologia 20/10/2026; IBGE.</p>
+  </div></section>
+</main>
+<script>
+function showUF(f) {
+  document.querySelectorAll('.mf button').forEach((x) => x.classList.toggle('on', x.dataset.f === f));
+  document.querySelectorAll('#mapasuf .mp').forEach((el) => { el.hidden = el.dataset.uf !== f; });
+}
+document.querySelectorAll('.mf button').forEach((b) => b.addEventListener('click', () => { showUF(b.dataset.f); history.replaceState(null, '', b.dataset.f === 'BR' ? '#mapasuf' : '#uf-' + b.dataset.f); }));
+document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); showUF(a.dataset.go); document.querySelector('.mf').scrollIntoView({behavior: 'smooth'}); history.replaceState(null, '', '#uf-' + a.dataset.go); }));
+const h = location.hash.match(/^#uf-([A-Z]{2})$/); if (h) showUF(h[1]);
+</script>
+</body>
+</html>
